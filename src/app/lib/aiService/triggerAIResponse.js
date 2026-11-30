@@ -13,6 +13,7 @@ import { callMistralAI } from "./mistral.js";
 import UserModel from "../../ults/models/UserModel.js";
 import SessionModel from "../../ults/models/SessionModel.js";
 import { parseMultiProductOrderFromText } from "./handlePaymentReceipt.js";
+import { processPlanExpirationOrRenewal, runExpiryCheckForUser } from "../planExpiryCheck.js";
 
 // ─────────────────────────────────────────────────────────────
 // Parse [SEND_IMAGE: url] tags out of the AI reply.

@@ -6,9 +6,10 @@ const groq = new Groq({
 
 export const callGroqAI = async ({ systemPrompt, messages }) => {
   const modelsToTry = [
-    "llama-3.3-70b-versatile",
-    "llama3-70b-8192",
-    "llama3-8b-8192",
+    "llama-3.1-8b-instant",
+    "llama-3.1-70b-versatile",
+    "openai/gpt-oss-120b",
+    "mixtral-8x7b-32768",
   ];
 
   let lastError = null;

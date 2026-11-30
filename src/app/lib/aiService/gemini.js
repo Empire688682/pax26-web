@@ -9,9 +9,9 @@ export const callGeminiAI = async ({ systemPrompt, messages }) => {
   const genAI = new GoogleGenerativeAI(apiKey);
 
   const modelsToTry = [
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
+    "gemini-3.8-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-2.5-flash-preview-05-20",
   ];
 
   const lastMessage = messages[messages.length - 1]?.content || "";
