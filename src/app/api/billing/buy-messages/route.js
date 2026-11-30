@@ -89,14 +89,7 @@ export async function POST(req) {
     const quotaBefore    = user.paxAI.maxMonthlyMessages || 0;
     const quotaAfter     = quotaBefore + pack.messages;
 
-    user.walletBalance               = balanceAfter;
-    user.paxAI.maxMonthlyMessages    = quotaAfter;
-    user.paxAI.extraMessagesPurchased = (user.paxAI.extraMessagesPurchased || 0) + pack.messages;
-    user.paxAI.lastUpdated           = new Date();
-
-    await user.save();
-
-    // Record transaction
+    // Record transaction FIRST — if it fails, wallet is never deducted
     const reference = `PAX-MSG-${packId.toUpperCase()}-${Date.now()}`;
     await TransactionModel.create({
       userId,
@@ -111,10 +104,18 @@ export async function POST(req) {
           plan: `message-topup-${packId}`,
           billingCycle: "one-time",
           featureTag: "ai-message-topup",
-          expiresAt: user.paxAI.planExpiresAt, // expires with the current plan cycle
+          expiresAt: user.paxAI.planExpiresAt,
         },
       },
     });
+
+    // Transaction saved — now safely update the user
+    user.walletBalance                = balanceAfter;
+    user.paxAI.maxMonthlyMessages     = quotaAfter;
+    user.paxAI.extraMessagesPurchased = (user.paxAI.extraMessagesPurchased || 0) + pack.messages;
+    user.paxAI.lastUpdated            = new Date();
+
+    await user.save();
 
     return NextResponse.json(
       {

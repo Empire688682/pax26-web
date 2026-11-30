@@ -73,7 +73,7 @@ const GiftCardMetaSchema = new mongoose.Schema({
 // Platform / AI-automation subscriptions
 const SubscriptionMetaSchema = new mongoose.Schema({
   plan:         String,  // e.g. "Pro", "Basic"
-  billingCycle: { type: String, enum: ["monthly", "yearly"] },
+  billingCycle: { type: String, enum: ["monthly", "yearly", "one-time"] },
   featureTag:   String,  // e.g. "ai-automation", "analytics"
   expiresAt:    Date,
 }, { _id: false });

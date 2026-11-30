@@ -227,10 +227,10 @@ function buildExpiryReminderHtml({ userName, plan, daysLeft, expiresAt, walletBa
       <strong style="color:${urgentColor};">${daysLeft} day${daysLeft !== 1 ? "s" : ""}</strong> on <strong>${expiry}</strong>.
     </p>
     <div style="background:${urgentBg};border:1px solid ${urgentBorder};border-radius:14px;padding:18px 20px;margin-bottom:20px;">
-      <p style="color:${urgentColor};font-size:13px;font-weight:700;margin:0 0 10px;">⚠️ Action Required — Renew Before It Expires</p>
+      <p style="color:${urgentColor};font-size:13px;font-weight:700;margin:0 0 10px;">${hasEnough ? "🔄 Your Plan Will Auto-Renew" : "⚠️ Action Required — Renew Before It Expires"}</p>
       <p style="color:#555;font-size:13px;margin:0;line-height:1.6;">
         ${hasEnough
-          ? `Your wallet already has enough to renew. Go to <strong>Dashboard → Billing</strong> and tap <strong>Subscribe</strong> to continue without interruption.`
+          ? `Your wallet has sufficient funds (₦${walletBalance.toLocaleString()}). Your <strong>${planLabel} Plan</strong> will <strong>automatically renew</strong> on <strong>${expiry}</strong> — no action needed. ₦${planPrice !== null ? planPrice.toLocaleString() : ""} will be deducted from your wallet automatically.`
           : `Fund your wallet and renew before the expiry date to keep your AI agent and storefront running without interruption.`
         }
       </p>
@@ -244,12 +244,15 @@ function buildExpiryReminderHtml({ userName, plan, daysLeft, expiresAt, walletBa
       </table>
     </div>
     ${hasEnough
-      ? ctaButton(BILLING_URL, "Renew My Plan Now →", urgentColor)
+      ? ctaButton(BILLING_URL, "View Billing →", "#10b981")
       : ctaButton(FUND_URL, "Fund My Wallet →", urgentColor)
     }
     ${ctaButton(BILLING_URL, "Go to Billing", "#111")}
     <p style="color:#aaa;font-size:12px;margin:16px 0 0;text-align:center;line-height:1.6;">
-      How to renew: Fund wallet → Dashboard → Billing → Select plan → Subscribe.<br/>
+      ${hasEnough
+        ? `Auto-renewal is on. If you'd like to cancel, go to Dashboard → Billing before the expiry date.`
+        : `How to renew: Fund wallet → Dashboard → Billing → Select plan → Subscribe.`
+      }<br/>
       Questions? <a href="mailto:info@pax26.com" style="color:#6366f1;">info@pax26.com</a>
     </p>
     <div style="margin-top:20px;padding:12px 16px;border-radius:10px;background:#f0f0ff;border:1px solid #d0d0ff;">
@@ -296,11 +299,19 @@ export async function sendPlanExpiryReminder(user, { plan, daysLeft, expiresAt, 
       planPrice,
     });
 
-    const subject = daysLeft <= 1
-      ? `🚨 URGENT: Your Pax26 ${plan} Plan expires TOMORROW — Renew now`
-      : daysLeft <= 2
-        ? `⚠️ Your Pax26 ${plan} Plan expires in 2 days — Action needed`
-        : `📅 Your Pax26 ${plan} Plan expires in 3 days — Don't forget to renew`;
+    const hasEnough = planPrice !== null && walletBalance >= planPrice;
+
+    const subject = hasEnough
+      ? daysLeft <= 1
+        ? `🔄 Your Pax26 ${plan} Plan expires tomorrow — auto-renewal scheduled`
+        : daysLeft <= 2
+          ? `🔄 Your Pax26 ${plan} Plan expires in 2 days — auto-renewal scheduled`
+          : `🔄 Your Pax26 ${plan} Plan expires in 3 days — auto-renewal scheduled`
+      : daysLeft <= 1
+        ? `🚨 URGENT: Your Pax26 ${plan} Plan expires TOMORROW — Renew now`
+        : daysLeft <= 2
+          ? `⚠️ Your Pax26 ${plan} Plan expires in 2 days — Action needed`
+          : `📅 Your Pax26 ${plan} Plan expires in 3 days — Don't forget to renew`;
 
     await new Promise((resolve) => {
       sendpulse.smtpSendMail((result) => {
