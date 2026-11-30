@@ -11,7 +11,6 @@ export const callGeminiAI = async ({ systemPrompt, messages }) => {
   const modelsToTry = [
     "gemini-3.8-flash",
     "gemini-2.0-flash-lite",
-    "gemini-2.5-flash-preview-05-20",
   ];
 
   const lastMessage = messages[messages.length - 1]?.content || "";
@@ -52,6 +51,10 @@ export const callGeminiAI = async ({ systemPrompt, messages }) => {
     } catch (err) {
       lastError = err;
       console.warn(`⚠️ Gemini SDK failed for ${modelName}: ${err?.message || err}`);
+      // If model is 404 (not found/deprecated), skip REST fallback — it will also 404
+      if (err?.message?.includes("404") || err?.message?.includes("not found") || err?.message?.includes("no longer available")) {
+        continue;
+      }
     }
 
     // 2. Direct REST API Fallback (tries v1beta and v1)
@@ -62,6 +65,7 @@ export const callGeminiAI = async ({ systemPrompt, messages }) => {
         const restRes = await fetch(restUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(5000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [

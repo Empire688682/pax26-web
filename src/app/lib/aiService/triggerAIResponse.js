@@ -673,7 +673,7 @@ export const triggerAIResponse = async ({
         const aiResponse = await Promise.race([
             callAI(),
             new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("AI timeout")), 10000)
+                setTimeout(() => reject(new Error("AI timeout")), 25000)
             ),
         ]);
 
