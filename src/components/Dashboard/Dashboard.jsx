@@ -470,10 +470,12 @@ export default function Dashboard() {
 
   // ── MSGS HANDLED: same source as AI Messages ──────────────────────
   // Both the stat strip and the AI quota bar use paxAI.messagesUsedThisMonth
-  const messagesUsed   = userData?.paxAI?.messagesUsedThisMonth ?? 0;
+  const messagesUsed      = userData?.paxAI?.messagesUsedThisMonth ?? 0;
+  const extraPurchased    = userData?.paxAI?.extraMessagesPurchased ?? 0;
 
   const currentPlanMeta = aiPlans?.find(p => p.key === plan);
   const quota = currentPlanMeta?.messagesLimit ?? userData?.paxAI?.maxMonthlyMessages ?? 0;
+  const basePlanQuota = quota - extraPurchased; // quota from plan alone (without top-ups)
   const pct = quota > 0 ? Math.min((messagesUsed / quota) * 100, 100) : 0;
   const pctDisplay = pct === 0 ? "0%" : pct < 1 ? `${pct.toFixed(2)}%` : `${Math.round(pct)}%`;
 
@@ -753,6 +755,16 @@ export default function Dashboard() {
                         <span className="px-mono" style={{ fontSize: 11, fontWeight: 700, color: heroTextPrimary, whiteSpace: "nowrap" }}>
                           {messagesUsed.toLocaleString()} / {quota.toLocaleString()}
                         </span>
+                        {extraPurchased > 0 && (
+                          <span style={{
+                            padding: "2px 7px", borderRadius: 999, fontSize: 9, fontWeight: 700,
+                            background: "rgba(56,189,248,0.15)", color: "#38bdf8",
+                            fontFamily: "'DM Mono', monospace", whiteSpace: "nowrap",
+                            border: "1px solid rgba(56,189,248,0.3)",
+                          }}>
+                            +{extraPurchased.toLocaleString()} extra
+                          </span>
+                        )}
                         {!!daysLabel && (
                           <span style={{
                             padding: "2px 8px", borderRadius: 999, fontSize: 9.5, fontWeight: 700,
@@ -928,9 +940,21 @@ export default function Dashboard() {
                   <div style={{ marginBottom: 18 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, gap: 8, flexWrap: "wrap" }}>
                       <span style={{ fontSize: 11, fontWeight: 500, color: textMuted }}>Messages used</span>
-                      <span className="px-mono" style={{ fontSize: 11, fontWeight: 700, color: textPri, whiteSpace: "nowrap" }}>
-                        {messagesUsed.toLocaleString()}/{quota.toLocaleString()}
-                      </span>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        <span className="px-mono" style={{ fontSize: 11, fontWeight: 700, color: textPri, whiteSpace: "nowrap" }}>
+                          {messagesUsed.toLocaleString()}/{quota.toLocaleString()}
+                        </span>
+                        {extraPurchased > 0 && (
+                          <span style={{
+                            padding: "2px 7px", borderRadius: 999, fontSize: 9, fontWeight: 700,
+                            background: "rgba(56,189,248,0.15)", color: "#38bdf8",
+                            fontFamily: "'DM Mono', monospace", whiteSpace: "nowrap",
+                            border: "1px solid rgba(56,189,248,0.3)",
+                          }}>
+                            +{extraPurchased.toLocaleString()} extra
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="px-progress-track" style={{ background: subBg, border: `1px solid ${subBdr}` }}>
                       <div className="px-progress-fill px-shimmer"
