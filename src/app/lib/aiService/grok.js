@@ -18,7 +18,7 @@ export const callGroqAI = async ({ systemPrompt, messages }) => {
     try {
       const response = await groq.chat.completions.create({
         model: modelName,
-        max_tokens: 150, // WhatsApp replies are 1–3 sentences
+        max_tokens: 400, // enough for complete WhatsApp reply including URL
         messages: [
           { role: "system", content: systemPrompt },
           ...messages,
