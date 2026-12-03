@@ -179,7 +179,7 @@ export async function processPlanExpirationOrRenewal(userId) {
       user.paxAI.orderReceiptsEnabled = planMeta.orderReceiptsEnabled ?? true;
       user.paxAI.salesAlertsEnabled = planMeta.salesAlertsEnabled ?? true;
       user.paxAI.salesAnalyticsEnabled = planMeta.salesAnalyticsEnabled ?? false;
-      user.paxAI.salesAnalyticsDays = planMeta.salesAnalyticsDays ?? 7;
+      user.paxAI.salesAnalyticsDays = planMeta.salesAnalyticsDays ?? 0;
       user.paxAI.customStorefrontDomain = planMeta.customStorefrontDomain ?? false;
       user.paxAI.aiAgentEnabled = planMeta.aiAgentEnabled ?? true;
       user.paxAI.leadFollowupEnabled = planMeta.leadFollowupEnabled ?? false;

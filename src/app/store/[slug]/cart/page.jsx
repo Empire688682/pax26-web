@@ -31,7 +31,7 @@ async function getCartPageData(slug) {
 
     // ── Plan product limit ─────────────────────────────────────────────────
     const user = await UserModel.findById(profile.userId).select("paxAI.productsLimit paxAI.plan").lean();
-    const planProductsLimit = user?.paxAI?.productsLimit ?? 20;
+    const planProductsLimit = user?.paxAI?.productsLimit ?? 0;
 
     // ── Top products: most-ordered in confirmed/paid/delivered orders ──────
     // Aggregate the top 10 product IDs by order frequency

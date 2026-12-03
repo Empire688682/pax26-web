@@ -89,7 +89,7 @@ export async function GET(req, { params }) {
 
     // Fetch seller's user record to enforce plan productsLimit
     const user = await UserModel.findById(profile.userId).select("paxAI.productsLimit").lean();
-    const planProductsLimit = user?.paxAI?.productsLimit ?? 20;
+    const planProductsLimit = user?.paxAI?.productsLimit ?? 0;
 
     // Run query, total count, and category list in parallel for speed
     const [rawProducts, dbTotalProducts, rawCategories] = await Promise.all([

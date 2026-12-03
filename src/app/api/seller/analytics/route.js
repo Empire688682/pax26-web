@@ -29,7 +29,7 @@ export async function GET(req) {
         // Allow all users (including Free plan) to fetch recent orders and top products
 
         // Clamp analytics history to what the plan allows
-        const maxDays = user.paxAI?.salesAnalyticsDays ?? 7;
+        const maxDays = user.paxAI?.salesAnalyticsDays ?? 0;
 
         const sellerProfile = await SellerProfileModel.findOne({ userId });
         if (!sellerProfile) {

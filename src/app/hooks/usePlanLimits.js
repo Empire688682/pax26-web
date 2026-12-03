@@ -33,12 +33,14 @@ export function usePlanLimits() {
   const canBuyTopUp       = plan !== "free";                     // only paid plans can purchase packs
 
   // ── Broadcast ─────────────────────────────────────────────
-  const rawBroadcastLimit = paxAI.broadcastContactsLimit;
-  const isUnlimitedBroadcast = rawBroadcastLimit === null || (isEnterprise && rawBroadcastLimit === undefined);
-  const broadcastLimit = isUnlimitedBroadcast ? null : (rawBroadcastLimit ?? (isBusiness ? 500 : isStarter ? 100 : 0));
-  const broadcastUsed  = paxAI.broadcastContactsUsedThisMonth ?? 0;
-  const canBroadcast   = plan !== "free" && (isUnlimitedBroadcast || (broadcastLimit ?? 0) > 0);
-  const broadcastRemaining = isUnlimitedBroadcast
+  // broadcastContactsLimit: 0 = none, null = unlimited, number = capped
+  // Always read from DB — never guess from plan tier so new plans work correctly.
+  const rawBroadcastLimit    = paxAI.broadcastContactsLimit ?? 0;
+  const isUnlimitedBroadcast = rawBroadcastLimit === null;
+  const broadcastLimit       = isUnlimitedBroadcast ? null : rawBroadcastLimit;
+  const broadcastUsed        = paxAI.broadcastContactsUsedThisMonth ?? 0;
+  const canBroadcast         = plan !== "free" && (isUnlimitedBroadcast || (broadcastLimit ?? 0) > 0);
+  const broadcastRemaining   = isUnlimitedBroadcast
     ? Infinity
     : Math.max(0, (broadcastLimit ?? 0) - broadcastUsed);
   const broadcastPct = isUnlimitedBroadcast || !broadcastLimit || broadcastLimit === 0
@@ -60,8 +62,9 @@ export function usePlanLimits() {
   const orderReceiptsEnabled   = paxAI.orderReceiptsEnabled   ?? true;
   const salesAlertsEnabled     = paxAI.salesAlertsEnabled     ?? true;
   const salesAnalyticsEnabled  = paxAI.salesAnalyticsEnabled  ?? (plan !== "free");
-  const salesAnalyticsDays     = paxAI.salesAnalyticsDays     ?? (isEnterprise ? 365 : isBusiness ? 90 : isStarter ? 14 : 7);
-  const customStorefrontDomain = paxAI.customStorefrontDomain ?? isEnterprise;
+  // salesAnalyticsDays: always from DB — 0 = unlimited, null = not set yet
+  const salesAnalyticsDays     = paxAI.salesAnalyticsDays     ?? null;
+  const customStorefrontDomain = paxAI.customStorefrontDomain ?? false;
 
   // ── AI features ────────────────────────────────────────────
   const aiAgentEnabled           = paxAI.aiAgentEnabled           ?? true;
@@ -70,7 +73,8 @@ export function usePlanLimits() {
   const productRecommendations   = paxAI.productRecommendations   ?? isBusiness;
 
   // ── Branding & Team ────────────────────────────────────────
-  const multiStaff = paxAI.multiStaff ?? (isEnterprise ? 10 : isBusiness ? 5 : 0);
+  // multiStaff: always from DB — 0 = owner only, never guess from tier
+  const multiStaff = paxAI.multiStaff ?? 0;
 
   // ── WhatsApp numbers ──────────────────────────────────────
   // Always 1 for all plans for now

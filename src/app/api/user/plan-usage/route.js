@@ -40,12 +40,13 @@ export async function GET(req) {
     const messagesLimit = planMeta?.messagesLimit ?? paxAI.maxMonthlyMessages ?? 200;
     const messagesUsed = paxAI.messagesUsedThisMonth || 0;
 
-    const rawBroadcastLimit = planMeta?.broadcastContactsLimit ?? paxAI.broadcastContactsLimit;
-    const isUnlimitedBroadcast = rawBroadcastLimit === null || (isEnterprise && rawBroadcastLimit === undefined);
-    const broadcastLimit = isUnlimitedBroadcast ? null : (rawBroadcastLimit ?? (isBusiness ? 500 : isStarter ? 100 : 0));
+    const rawBroadcastLimit = planMeta?.broadcastContactsLimit ?? paxAI.broadcastContactsLimit ?? 0;
+    const isUnlimitedBroadcast = rawBroadcastLimit === null;
+    const broadcastLimit = isUnlimitedBroadcast ? null : rawBroadcastLimit;
     const broadcastUsed = paxAI.broadcastContactsUsedThisMonth || 0;
 
-    const productsLimit = planMeta?.productsLimit ?? paxAI.productsLimit ?? (isEnterprise ? 0 : isBusiness ? 500 : isStarter ? 100 : 20);
+    // productsLimit: DB is always the source of truth. 0 = unlimited.
+    const productsLimit = planMeta?.productsLimit ?? paxAI.productsLimit ?? 0;
 
     return NextResponse.json(
       {
@@ -76,7 +77,7 @@ export async function GET(req) {
             canSegment: !!(planMeta?.segmentation ?? paxAI.segmentation),
             canBulkSequence: !!(planMeta?.bulkSequences ?? paxAI.bulkSequences),
             salesAnalyticsEnabled: !!(planMeta?.salesAnalyticsEnabled ?? paxAI.salesAnalyticsEnabled),
-            salesAnalyticsDays: planMeta?.salesAnalyticsDays ?? paxAI.salesAnalyticsDays ?? 7,
+            salesAnalyticsDays: planMeta?.salesAnalyticsDays ?? paxAI.salesAnalyticsDays ?? 0,
             leadFollowupEnabled: !!(planMeta?.leadFollowupEnabled ?? paxAI.leadFollowupEnabled),
             leadQualificationEnabled: !!(planMeta?.leadQualificationEnabled ?? paxAI.leadQualificationEnabled),
             productRecommendations: !!(planMeta?.productRecommendations ?? paxAI.productRecommendations),

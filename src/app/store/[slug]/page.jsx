@@ -26,7 +26,7 @@ async function getStoreData(slug, { page = 1, limit = 20, category = "all", q = 
     // Never trust the client — read directly from the user document.
     // planProductsLimit === 0 means unlimited (enterprise).
     const user = await UserModel.findById(profile.userId).select("paxAI.productsLimit").lean();
-    const planProductsLimit = user?.paxAI?.productsLimit ?? 20;
+    const planProductsLimit = user?.paxAI?.productsLimit ?? 0;
 
     // ── Determine which products are eligible for public display ─────────────
     // Eligible = the first N products by createdAt ascending (oldest first = stable

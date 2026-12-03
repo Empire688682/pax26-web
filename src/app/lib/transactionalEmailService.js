@@ -559,3 +559,67 @@ export async function sendQuotaWarningEmail(user, { plan, messagesUsed, messages
     console.warn("[quotaWarning] Non-fatal email error:", err.message);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   7. STAFF INVITE EMAIL
+   ═══════════════════════════════════════════════════════════════ */
+function buildStaffInviteHtml({ staffName, ownerName, role, inviteUrl }) {
+  const roleLabel = role === "Manager" ? "Manager" : "Agent";
+  const body = `
+    <p style="color:#555;font-size:14px;margin:0 0 20px;line-height:1.6;">
+      Hi <strong>${staffName || "there"}</strong>, you've been invited by <strong>${ownerName}</strong> to join their
+      Pax26 workspace as a <strong>${roleLabel}</strong>.
+    </p>
+    <div style="background:#f0f4ff;border:1px solid #c7d7ff;border-radius:14px;padding:18px 20px;margin-bottom:24px;">
+      <p style="color:#3b4cca;font-size:13px;font-weight:700;margin:0 0 8px;">📋 What you'll have access to:</p>
+      <ul style="color:#555;font-size:13px;margin:0;padding-left:18px;line-height:1.9;">
+        <li>WhatsApp Inbox — view and reply to customer conversations</li>
+        <li>Orders — confirm, deliver and update order status</li>
+        <li>Customer contacts and lead stages</li>
+        <li>Products (read-only) — browse the product catalogue</li>
+        ${roleLabel === "Manager" ? "<li>Sales analytics (read-only)</li>" : ""}
+      </ul>
+    </div>
+    <div style="background:#f8f8f6;border-radius:14px;padding:14px 18px;margin-bottom:24px;border:1px solid #e8e8e6;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${infoRow("Workspace", ownerName)}
+        ${infoRow("Your Role", roleLabel)}
+        ${infoRow("Invite Expires", "72 hours from now")}
+      </table>
+    </div>
+    ${ctaButton(inviteUrl, "Accept Invite & Set Password →", "#6366f1")}
+    <p style="color:#aaa;font-size:12px;margin:16px 0 0;text-align:center;line-height:1.6;">
+      If you weren't expecting this invite, you can safely ignore this email.<br/>
+      Questions? <a href="mailto:info@pax26.com" style="color:#6366f1;">info@pax26.com</a>
+    </p>`;
+
+  return shell({
+    headerGradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+    headerIcon: "👥",
+    headerTitle: "You've Been Invited!",
+    headerSub: `${ownerName} has invited you to their Pax26 workspace`,
+    body,
+    footerNote: "You are receiving this because someone invited you to join their Pax26 team inbox.",
+  });
+}
+
+/**
+ * sendStaffInviteEmail
+ * @param {{ to: string, staffName: string, ownerName: string, role: string, inviteUrl: string }} opts
+ */
+export async function sendStaffInviteEmail({ to, staffName, ownerName, role, inviteUrl }) {
+  try {
+    if (!to) return;
+    const html    = buildStaffInviteHtml({ staffName, ownerName, role, inviteUrl });
+    const subject = `👥 You've been invited to join ${ownerName}'s Pax26 workspace`;
+
+    await new Promise((resolve) => {
+      sendpulse.smtpSendMail((result) => {
+        console.log(`[staffInvite] 📧 Sent to ${to} | result:`, result?.result);
+        resolve();
+      }, { subject, from: FROM_EMAIL, to: [{ email: to }], html });
+    });
+  } catch (err) {
+    console.warn("[staffInvite] Non-fatal email error:", err.message);
+  }
+}

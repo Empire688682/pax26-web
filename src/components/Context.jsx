@@ -271,6 +271,27 @@ export const AppProvider = ({ children }) => {
     if (!userData) return;
     // Never gate public storefront pages — they must remain accessible to everyone
     if (pathname.startsWith("/store")) return;
+
+    // Staff members go directly to inbox — no verification gate
+    if (userData.isStaff) {
+      if (!pathname.startsWith("/dashboard/automations/whatsapp-inbox") &&
+          !pathname.startsWith("/dashboard/automations/whatsapp") &&
+          !pathname.startsWith("/dashboard/my-store") &&
+          !pathname.startsWith("/orders") &&
+          pathname !== "/dashboard") {
+        // Allow inbox, orders, contacts — block everything else
+        const allowed = [
+          "/dashboard/automations/whatsapp-inbox",
+          "/dashboard/automations/whatsapp",
+          "/dashboard",
+        ];
+        if (!allowed.some(p => pathname.startsWith(p))) {
+          router.push("/dashboard/automations/whatsapp-inbox");
+        }
+      }
+      return;
+    }
+
     if (userData && !userData.userVerify && pathname !== "/verify-user") {
       router.push("/verify-user");
     }

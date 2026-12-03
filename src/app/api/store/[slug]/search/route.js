@@ -62,7 +62,7 @@ export async function GET(req, { params }) {
     // Read directly from the DB — never trust client-supplied values.
     // planProductsLimit === 0 means unlimited (enterprise).
     const user = await UserModel.findById(profile.userId).select("paxAI.productsLimit").lean();
-    const planProductsLimit = user?.paxAI?.productsLimit ?? 20;
+    const planProductsLimit = user?.paxAI?.productsLimit ?? 0;
 
     // ── Build the set of eligible product IDs ────────────────────────────────
     // Same deterministic ordering used by the storefront listing and product

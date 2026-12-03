@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import UserModel from "@/app/ults/models/UserModel";
+import StaffModel from "@/app/ults/models/StaffModel";
 import dotenv from "dotenv";
 import { NextResponse } from "next/server";
 import { connectDb } from "@/app/ults/db/ConnectDb";
@@ -24,6 +25,55 @@ export async function POST(req) {
 
     const { email, password} = await req.json();
 
+    const isMobile = req.headers.get("x-client-type") === "mobile";
+
+    // ── Check staff login first ─────────────────────────────────────
+    const staffMember = await StaffModel.findOne({ email: email.toLowerCase().trim(), status: "active" });
+    if (staffMember && staffMember.passwordHash) {
+      const passwordMatch = await bcrypt.compare(password, staffMember.passwordHash);
+      if (!passwordMatch) {
+        return NextResponse.json({ success: false, message: "Incorrect password" }, { status: 400, headers: corsHeaders() });
+      }
+
+      const staffToken = jwt.sign(
+        { staffId: staffMember._id, ownerId: staffMember.ownerId, isStaff: true },
+        process.env.SECRET_KEY,
+        { expiresIn: isMobile ? "365d" : "1d" }
+      );
+
+      const owner = await UserModel.findById(staffMember.ownerId).select("name").lean();
+
+      const staffProfile = {
+        _id:       staffMember._id,
+        name:      staffMember.name,
+        email:     staffMember.email,
+        role:      staffMember.role,
+        status:    staffMember.status,
+        ownerId:   staffMember.ownerId,
+        ownerName: owner?.name || "",
+        isStaff:   true,
+        authTimestamp: Date.now(),
+      };
+
+      const staffResponse = NextResponse.json({
+        success: true,
+        message: "Logged in successfully",
+        finalUserData: staffProfile,
+        token: staffToken,
+      }, { status: 200, headers: corsHeaders() });
+
+      staffResponse.cookies.set("UserToken", staffToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 24 * 60 * 60,
+        sameSite: "lax",
+        path: "/",
+      });
+
+      return staffResponse;
+    }
+
+    // ── Regular Pax26 user login ────────────────────────────────────
     const existUser = await UserModel.findOne({ email });
     if (!existUser) {
       return NextResponse.json(
@@ -70,7 +120,6 @@ export async function POST(req) {
 // Prepare safe user object and timestamp for user maxage
     const userObj = (await buildFullUserProfile(existUser._id)) || existUser.toObject();
 
-    const isMobile = req.headers.get("x-client-type") === "mobile";
     // JWT — mobile app sessions last 1 year (365d), web cookie sessions last 1 day
     const token = jwt.sign(
       { userId: existUser._id },
