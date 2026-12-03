@@ -228,6 +228,18 @@ export default function Sidebar() {
             ) : (
               /* Authenticated menu — Usage Stage Hierarchy */
               <>
+                {/* ── STAFF MODE: restricted nav ── */}
+                {userData?.isStaff ? (
+                  <>
+                    <SectionLabel label="Team Workspace" pax26={pax26} />
+                    <NavItem href="/dashboard/automations/whatsapp-inbox" icon={MessageSquare} label="WhatsApp Inbox" onClick={close} pax26={pax26} badgeCount={unreadInboxCount} />
+                    <NavItem href="/dashboard/automations/whatsapp-inbox?tab=orders" icon={Package} label="Orders" onClick={close} pax26={pax26} />
+                    <p style={{ fontSize: "10px", padding: "16px 12px 4px", opacity: 0.4, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: pax26?.textSecondary }}>
+                      Staff account — {userData?.role || "agent"} · {userData?.ownerName}
+                    </p>
+                  </>
+                ) : (
+                  <>
                 {/* ── STAGE 1: CORE & STOREFRONT ── */}
                 <SectionLabel label="Core & Storefront" pax26={pax26} />
                 <NavItem href="/dashboard" icon={LayoutDashboard} label="Dashboard" onClick={close} pax26={pax26} />
@@ -263,6 +275,8 @@ export default function Sidebar() {
                 <NavItem href="/profile" icon={Settings} label="Account Settings" onClick={close} pax26={pax26} />
                 <NavItem href="/notifications" icon={Bell} label="Notifications" onClick={close} pax26={pax26} />
                 <NavItem href="/contact" icon={Phone} label="Help & Support" onClick={close} pax26={pax26} />
+                </> {/* end else (non-staff) */}
+                )} {/* end staff ternary */}
 
                 {/* Plan status widget */}
                 <div className="mx-0.5 my-3 p-3 rounded-xl border flex flex-col gap-2"

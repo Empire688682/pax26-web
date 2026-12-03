@@ -623,3 +623,64 @@ export async function sendStaffInviteEmail({ to, staffName, ownerName, role, inv
     console.warn("[staffInvite] Non-fatal email error:", err.message);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   8. STAFF REMOVED EMAIL
+   ═══════════════════════════════════════════════════════════════ */
+function buildStaffRemovedHtml({ staffName, ownerName, role }) {
+  const roleLabel = role === "Manager" ? "Manager" : "Agent";
+  const body = `
+    <p style="color:#555;font-size:14px;margin:0 0 20px;line-height:1.6;">
+      Hi <strong>${staffName || "there"}</strong>, you have been removed from
+      <strong>${ownerName}</strong>'s Pax26 workspace as a <strong>${roleLabel}</strong>.
+    </p>
+    <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:14px;padding:16px 20px;margin-bottom:24px;">
+      <p style="color:#be123c;font-size:13px;font-weight:700;margin:0 0 6px;">Access Revoked</p>
+      <p style="color:#555;font-size:13px;margin:0;line-height:1.6;">
+        Your login credentials for <strong>${ownerName}</strong>'s workspace are no longer active.
+        You will not be able to log in or access the inbox, orders, or any workspace data.
+      </p>
+    </div>
+    <div style="background:#f8f8f6;border-radius:14px;padding:14px 18px;margin-bottom:24px;border:1px solid #e8e8e6;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${infoRow("Workspace", ownerName)}
+        ${infoRow("Your Role", roleLabel)}
+        ${infoRow("Removed At", NG_TIME())}
+        ${infoRow("Status", `<span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;">Access Revoked</span>`)}
+      </table>
+    </div>
+    <p style="color:#aaa;font-size:12px;margin:16px 0 0;text-align:center;line-height:1.6;">
+      If you believe this was done in error, please contact the workspace owner directly.<br/>
+      Questions? <a href="mailto:info@pax26.com" style="color:#6366f1;">info@pax26.com</a>
+    </p>`;
+
+  return shell({
+    headerGradient: "linear-gradient(135deg, #ef4444, #be123c)",
+    headerIcon: "🔒",
+    headerTitle: "Workspace Access Removed",
+    headerSub: `You've been removed from ${ownerName}'s Pax26 workspace`,
+    body,
+    footerNote: "You are receiving this because your staff access to a Pax26 workspace has been revoked.",
+  });
+}
+
+/**
+ * sendStaffRemovedEmail
+ * @param {{ to: string, staffName: string, ownerName: string, role: string }} opts
+ */
+export async function sendStaffRemovedEmail({ to, staffName, ownerName, role }) {
+  try {
+    if (!to) return;
+    const html    = buildStaffRemovedHtml({ staffName, ownerName, role });
+    const subject = `🔒 Your access to ${ownerName}'s Pax26 workspace has been removed`;
+
+    await new Promise((resolve) => {
+      sendpulse.smtpSendMail((result) => {
+        console.log(`[staffRemoved] 📧 Sent to ${to} | result:`, result?.result);
+        resolve();
+      }, { subject, from: FROM_EMAIL, to: [{ email: to }], html });
+    });
+  } catch (err) {
+    console.warn("[staffRemoved] Non-fatal email error:", err.message);
+  }
+}

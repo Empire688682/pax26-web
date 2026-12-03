@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AppProvider, useGlobalContext } from "@/components/Context";
 import Footer from "@/components/Footer/Footer";
 import Header from "@/components/Header/Header";
@@ -17,15 +17,34 @@ const SignupPage = dynamic(() => import("@/components/SignupPage/SignupPage"), {
   loading: () => null,
 });
 
+// Pages staff members are allowed to access
+const STAFF_ALLOWED_PATHS = [
+  "/dashboard/automations/whatsapp-inbox",
+  "/dashboard/automations/whatsapp",
+  "/dashboard/my-store",
+];
+
 // Inner component so it can access context for theme/pax26
 const AppShell = ({ children }) => {
-  const { pax26 } = useGlobalContext();
+  const { pax26, userData } = useGlobalContext();
   const pathname = usePathname();
+  const router = useRouter();
+
+  const isStaff = !!userData?.isStaff;
+
+  // Enforce staff access restrictions — redirect to inbox if on a blocked page
+  useEffect(() => {
+    if (!isStaff) return;
+    if (!userData) return;
+    const allowed = STAFF_ALLOWED_PATHS.some(p => pathname.startsWith(p));
+    if (!allowed) {
+      router.replace("/dashboard/automations/whatsapp-inbox");
+    }
+  }, [isStaff, pathname, userData, router]);
+
   const isDashboardRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/fund-wallet") || pathname.startsWith("/transactions") || pathname.startsWith("/profile") || pathname.startsWith("/notifications");
   const isInbox = pathname === "/dashboard/automations/whatsapp-inbox";
   const isStore = pathname.startsWith("/store");
-  // Hide global footer on ALL dashboard routes — MobileBottomNav replaces it on mobile,
-  // and dashboard app-pages don't need a marketing footer.
   const hideFooter = isDashboardRoute || isInbox || isStore;
   const hideHeader = isInbox || isStore;
 

@@ -36,7 +36,18 @@ export default function MobileBottomNav() {
 
   const primaryColor = pax26?.primary || "#34d399";
 
-  const tabs = [
+  const isStaff = !!userData?.isStaff;
+
+  const tabs = isStaff ? [
+    // Staff only see Inbox tab
+    {
+      id: "inbox",
+      label: "Inbox",
+      href: "/dashboard/automations/whatsapp-inbox",
+      icon: MessageSquare,
+      isActive: pathname.includes("/whatsapp-inbox"),
+    },
+  ] : [
     {
       id: "dashboard",
       label: "Home",

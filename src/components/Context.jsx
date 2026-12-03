@@ -177,11 +177,24 @@ export const AppProvider = ({ children }) => {
 
   const fetchUser = async () => {
     try {
+      // Check if the current localStorage session is a staff account
+      // Staff sessions must not hit /api/user/profile (they have no UserModel record)
+      const existingData = localStorage.getItem("userData");
+      if (existingData) {
+        const parsed = JSON.parse(existingData);
+        if (parsed?.isStaff) {
+          // Staff profile is already complete — just refresh the timestamp and return
+          const refreshed = { ...parsed, authTimestamp: new Date().getTime() };
+          setUserData(refreshed);
+          localStorage.setItem("userData", JSON.stringify(refreshed));
+          return;
+        }
+      }
+
       const res = await axios.get("/api/user/profile");
       const profile = res.data?.profile;
       if (profile) {
         // Preserve the existing auth timestamp when refreshing profile data
-        const existingData = localStorage.getItem("userData");
         let existingTimestamp = null;
         if (existingData) {
           const parsed = JSON.parse(existingData);
@@ -271,6 +284,9 @@ export const AppProvider = ({ children }) => {
     if (!userData) return;
     // Never gate public storefront pages — they must remain accessible to everyone
     if (pathname.startsWith("/store")) return;
+
+    // Staff members: skip all verification gates, ClientWrapper handles their routing
+    if (userData.isStaff) return;
 
     // Staff members go directly to inbox — no verification gate
     if (userData.isStaff) {

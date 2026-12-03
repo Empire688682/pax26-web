@@ -3,6 +3,8 @@ import { connectDb } from "@/app/ults/db/ConnectDb";
 import { verifyToken } from "../../../helper/VerifyToken";
 import { corsHeaders } from "@/app/ults/corsHeaders/corsHeaders";
 import StaffModel from "@/app/ults/models/StaffModel";
+import UserModel from "@/app/ults/models/UserModel";
+import { sendStaffRemovedEmail } from "@/app/lib/transactionalEmailService";
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 200, headers: corsHeaders() });
@@ -29,6 +31,15 @@ export async function DELETE(req, { params }) {
         { status: 404, headers: corsHeaders() }
       );
     }
+
+    // Send removal notification email (non-fatal)
+    const owner = await UserModel.findById(userId).select("name").lean();
+    sendStaffRemovedEmail({
+      to:        deleted.email,
+      staffName: deleted.name,
+      ownerName: owner?.name || "your workspace",
+      role:      deleted.role === "manager" ? "Manager" : "Agent",
+    }).catch(err => console.warn("[staff removed] Email send failed (non-fatal):", err.message));
 
     return NextResponse.json(
       { success: true, message: `Staff member "${deleted.name}" removed.` },
