@@ -275,10 +275,11 @@ export default function Sidebar() {
                 <NavItem href="/profile" icon={Settings} label="Account Settings" onClick={close} pax26={pax26} />
                 <NavItem href="/notifications" icon={Bell} label="Notifications" onClick={close} pax26={pax26} />
                 <NavItem href="/contact" icon={Phone} label="Help & Support" onClick={close} pax26={pax26} />
-                </> {/* end else (non-staff) */}
-                )} {/* end staff ternary */}
+                  </>
+                )}
 
-                {/* Plan status widget */}
+                {/* Plan status widget — hidden for staff accounts */}
+                {!userData?.isStaff && (
                 <div className="mx-0.5 my-3 p-3 rounded-xl border flex flex-col gap-2"
                   style={{
                     background: pax26?.secondaryBg || 'rgba(255,255,255,0.03)',
@@ -320,6 +321,7 @@ export default function Sidebar() {
                     </div>
                   </div>
                 </div>
+                )} {/* end !isStaff plan widget */}
 
                 <div className="mt-auto pt-1">
                   <button

@@ -12,6 +12,8 @@ export default function StaffInvitePage() {
   const [staffInfo, setStaffInfo] = useState(null);
   const [password, setPassword]   = useState("");
   const [confirm, setConfirm]     = useState("");
+  const [showPwd, setShowPwd]     = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg]   = useState("");
 
@@ -157,24 +159,42 @@ export default function StaffInvitePage() {
           {errorMsg && <div style={styles.err}>{errorMsg}</div>}
 
           <label style={styles.label}>Password</label>
-          <input
-            type="password"
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            style={styles.input}
-            required
-          />
+          <div style={{ position: "relative", marginBottom: "16px" }}>
+            <input
+              type={showPwd ? "text" : "password"}
+              placeholder="At least 8 characters"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px" }}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPwd(v => !v)}
+              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: "13px", padding: "4px" }}
+            >
+              {showPwd ? "🙈" : "👁"}
+            </button>
+          </div>
 
           <label style={styles.label}>Confirm Password</label>
-          <input
-            type="password"
-            placeholder="Repeat password"
-            value={confirm}
-            onChange={e => setConfirm(e.target.value)}
-            style={styles.input}
-            required
-          />
+          <div style={{ position: "relative", marginBottom: "16px" }}>
+            <input
+              type={showConfirm ? "text" : "password"}
+              placeholder="Repeat password"
+              value={confirm}
+              onChange={e => setConfirm(e.target.value)}
+              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px" }}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm(v => !v)}
+              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: "13px", padding: "4px" }}
+            >
+              {showConfirm ? "🙈" : "👁"}
+            </button>
+          </div>
 
           <button type="submit" style={{ ...styles.btn, opacity: submitting ? 0.7 : 1 }} disabled={submitting}>
             {submitting ? "Activating…" : "Activate Account →"}
