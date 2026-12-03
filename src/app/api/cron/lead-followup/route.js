@@ -19,7 +19,6 @@ import ServiceProfileModel from "@/app/ults/models/ServiceProfileModel";
 import SellerProfileModel from "@/app/ults/models/SellerProfileModel";
 import { sendWhatsAppAutomationReply } from "@/app/api/helper/WhatsAppAutomationReply";
 import { callGroqAI } from "@/app/lib/aiService/grok";
-import { callGeminiAI } from "@/app/lib/aiService/gemini";
 import { callMistralAI } from "@/app/lib/aiService/mistral";
 
 // ── Auth: QStash signature OR manual Bearer token ─────────────
@@ -73,11 +72,6 @@ Use plain text only — no markdown, no asterisks, no emojis.`;
     const r = await callGroqAI({ systemPrompt, messages });
     if (r?.text) return r.text;
   } catch (err) { if (err?.status !== 429) console.error("Groq follow-up error:", err?.message); }
-
-  try {
-    const r = await callGeminiAI({ systemPrompt, messages });
-    if (r?.text) return r.text;
-  } catch (err) { if (err?.status !== 429) console.error("Gemini follow-up error:", err?.message); }
 
   try {
     const r = await callMistralAI({ systemPrompt, messages });

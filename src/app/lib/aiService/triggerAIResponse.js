@@ -8,7 +8,6 @@ import SellerProfileModel from "../../ults/models/SellerProfileModel.js";
 import SellerProductModel from "../../ults/models/SellerProductModel.js";
 import SellerOrderModel from "../../ults/models/SellerOrderModel.js";
 import { callGroqAI } from "./grok.js";
-import { callGeminiAI } from "./gemini.js";
 import { callMistralAI } from "./mistral.js";
 import UserModel from "../../ults/models/UserModel.js";
 import SessionModel from "../../ults/models/SessionModel.js";
@@ -644,15 +643,8 @@ export const triggerAIResponse = async ({
             { role: "user", content: cleanedInboundText },
         ];
 
-        // ── Call AI providers with fallback chain (Gemini Primary) ──────
+        // ── Call AI providers with fallback chain (Groq Primary → Mistral) ──────
         const callAI = async () => {
-            try {
-                const result = await callGeminiAI({ systemPrompt, messages });
-                if (result) { console.log("✅ Gemini responded"); return result; }
-            } catch (err) {
-                console.warn("⚠️ Gemini error — falling back to Groq:", err?.message || err);
-            }
-
             try {
                 const result = await callGroqAI({ systemPrompt, messages });
                 if (result) { console.log("✅ Groq responded"); return result; }

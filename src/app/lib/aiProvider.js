@@ -1,12 +1,11 @@
 /**
  * AI Provider Abstraction Layer
  *
- * Tries providers in order: Gemini → Groq → Mistral
+ * Tries providers in order: Groq → Mistral
  * Each provider has a timeout and graceful error handling.
  * Never throws — always returns { text } or { error }.
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import Groq from 'groq-sdk';
 import { Mistral } from '@mistralai/mistralai';
 
@@ -25,56 +24,7 @@ function withTimeout(promise, ms) {
 }
 
 /**
- * Try Google Gemini (gemini-2.0-flash → gemini-1.5-flash fallback)
- */
-async function tryGemini(systemPrompt, history, userMessage) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error('GEMINI_API_KEY not set');
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-
-  const modelsToTry = [
-    'gemini-2.0-flash',
-    'gemini-2.0-flash-lite',
-    'gemini-1.5-flash',
-    'gemini-1.5-flash-latest',
-    'gemini-1.5-pro',
-  ];
-
-  for (const modelName of modelsToTry) {
-    try {
-      const model = genAI.getGenerativeModel({
-        model: modelName,
-        systemInstruction: systemPrompt,
-      });
-
-      // Gemini requires history to start with 'user' and alternate roles
-      const cleanHistory = [...history];
-      while (cleanHistory.length > 0 && cleanHistory[0].role !== 'user') {
-        cleanHistory.shift();
-      }
-
-      const chat = model.startChat({ history: cleanHistory });
-      const result = await withTimeout(chat.sendMessage(userMessage), TIMEOUT_MS);
-      const text = result.response.text();
-
-      console.log(`[aiProvider] Gemini success with model: ${modelName}`);
-      return { text };
-    } catch (err) {
-      console.warn(`[aiProvider] Gemini ${modelName} failed: ${err.message}`);
-
-      if (err?.status === 401 || err?.message?.includes('API key')) {
-        throw err;
-      }
-      continue;
-    }
-  }
-
-  throw new Error('All Gemini models exhausted');
-}
-
-/**
- * Try Groq (llama-3.3-70b-versatile — free tier with fallbacks)
+ * Try Groq (llama-3.1-8b-instant primary — free tier)
  */
 async function tryGroq(systemPrompt, history, userMessage) {
   const apiKey = process.env.GROQ_API_KEY;
@@ -93,11 +43,10 @@ async function tryGroq(systemPrompt, history, userMessage) {
   ];
 
   const modelsToTry = [
-    'llama-3.3-70b-versatile',
     'llama-3.1-8b-instant',
-    'llama3-8b-8192',
-    'llama3-70b-8192',
-    'gemma2-9b-it',
+    'llama-3.1-70b-versatile',
+    'openai/gpt-oss-120b',
+    'mixtral-8x7b-32768',
   ];
 
   for (const modelName of modelsToTry) {
@@ -194,8 +143,7 @@ async function tryMistral(systemPrompt, history, userMessage) {
  */
 export async function generateAIResponse(systemPrompt, history, userMessage) {
   const providers = [
-    { name: 'Gemini', fn: tryGemini },
-    { name: 'Groq',   fn: tryGroq   },
+    { name: 'Groq',    fn: tryGroq    },
     { name: 'Mistral', fn: tryMistral },
   ];
 
@@ -214,6 +162,6 @@ export async function generateAIResponse(systemPrompt, history, userMessage) {
   // All providers failed
   console.error('[aiProvider] All providers failed:', errors);
   return {
-    error: 'Our AI assistant is temporarily unavailable. Please try again in a moment.',
+    error: 'Our Agent assistant is temporarily unavailable. Please try again in a moment.',
   };
 }
