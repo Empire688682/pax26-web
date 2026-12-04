@@ -63,17 +63,19 @@ export default function SalesDashboard() {
   const [processingOrderId, setProcessingOrderId] = useState(null);
   const [processingStatus, setProcessingStatus] = useState(null);
 
-  // Default date range: use plan's salesAnalyticsDays (0 = unlimited → use 365)
-  // Falls back to 30 days for free plan
-  const planAnalyticsDays = userData?.paxAI?.salesAnalyticsDays ?? 30;
-  const defaultDays = planAnalyticsDays === 0 ? 365 : planAnalyticsDays;
+  // Default date range: use plan's salesAnalyticsDays from DB
+  // 0 or null = use plan-tier default (enterprise/business → 365, starter → 90, free → 30)
+  const planAnalyticsDaysRaw = userData?.paxAI?.salesAnalyticsDays;
+  const plan = userData?.paxAI?.plan || "free";
+  const defaultDays = (!planAnalyticsDaysRaw || planAnalyticsDaysRaw === 0)
+    ? (plan === "enterprise" ? 365 : plan === "business" ? 180 : plan === "starter" ? 90 : 30)
+    : planAnalyticsDaysRaw;
 
   const [startDate, setStartDate] = useState(
     new Date(new Date().setDate(new Date().getDate() - defaultDays)).toISOString().split("T")[0]
   );
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
 
-  const plan = userData?.paxAI?.plan || "free";
   const primary = pax26?.primary || "#4f46e5";
   const isDark = pax26?.bg === "#0f172a" || pax26?.bg === "#000000";
 
