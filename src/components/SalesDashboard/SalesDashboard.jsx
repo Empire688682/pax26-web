@@ -110,10 +110,10 @@ export default function SalesDashboard() {
       if (res.data.success) {
         const msg = status === "confirmed" || status === "paid"
           ? (res.data.customerReceiptSent
-            ? "Order confirmed! Branded receipt sent to customer via WhatsApp. ðŸ“²"
+            ? "Order confirmed! Branded receipt sent to customer via WhatsApp. "
             : "Order confirmed & marked as paid.")
           : status === "delivered"
-          ? "Order marked as delivered! ðŸšš"
+          ? "Order marked as delivered! "
           : "Order updated";
         toast.success(msg);
         fetchAnalytics();
@@ -155,7 +155,7 @@ export default function SalesDashboard() {
       case "confirmed":
         return { bg: "rgba(34,197,94,0.15)", color: "#22c55e", label: "Paid âœ“" };
       case "delivered":
-        return { bg: "rgba(99,102,241,0.15)", color: "#818cf8", label: "Delivered ðŸšš" };
+        return { bg: "rgba(99,102,241,0.15)", color: "#818cf8", label: "Delivered " };
       case "cancelled":
         return { bg: "rgba(239,68,68,0.15)", color: "#ef4444", label: "Cancelled" };
       case "awaiting_payment":
@@ -249,9 +249,9 @@ export default function SalesDashboard() {
                 </div>
 
                 <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] text-indigo-300 font-semibold py-1">
-                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">ðŸ’° Revenue Breakdown</span>
-                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">ðŸ“ˆ Conversion Rate</span>
-                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">ðŸ“Š Trend Charts</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> Revenue Breakdown</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> Conversion Rate</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10"> Trend Charts</span>
                 </div>
 
                 <button
@@ -281,7 +281,7 @@ export default function SalesDashboard() {
                   <DollarSign size={16} className="shrink-0 ml-1" style={{ color: "#22c55e" }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.todaySales || 0).toLocaleString()}`}>
-                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.todaySales || 0).toLocaleString()}
+                  ₦{isFree ? "•••,•••" : (metrics.todaySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -291,7 +291,7 @@ export default function SalesDashboard() {
                   <TrendingUp size={16} className="shrink-0 ml-1" style={{ color: primary }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.weeklySales || 0).toLocaleString()}`}>
-                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.weeklySales || 0).toLocaleString()}
+                  ₦{isFree ? "•••,•••" : (metrics.weeklySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -301,7 +301,7 @@ export default function SalesDashboard() {
                   <ShoppingBag size={16} className="shrink-0 ml-1" style={{ color: "#eab308" }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.monthlySales || 0).toLocaleString()}`}>
-                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.monthlySales || 0).toLocaleString()}
+                  ₦{isFree ? "•••,•••" : (metrics.monthlySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -311,7 +311,7 @@ export default function SalesDashboard() {
                   <BarChart2 size={16} className="shrink-0 ml-1" style={{ color: "#38bdf8" }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.totalSales || 0).toLocaleString()}`}>
-                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.totalSales || 0).toLocaleString()}
+                  ₦{isFree ? "•••,•••" : (metrics.totalSales || 0).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -331,7 +331,7 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Total Orders</span>
                   <ShoppingBag size={16} className="shrink-0 ml-1" style={{ color: primary }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "â€¢â€¢" : (metrics.totalOrders || 0)}</p>
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "••" : (metrics.totalOrders || 0)}</p>
               </div>
 
               <div className="sd-card rounded-2xl p-3.5 sm:p-5 overflow-hidden min-w-0 flex flex-col justify-between" style={{ background: pax26?.secondaryBg, border: `1px solid ${pax26?.border}` }}>
@@ -339,7 +339,7 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Conversion Rate</span>
                   <Percent size={16} className="shrink-0 ml-1" style={{ color: "#a78bfa" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "â€¢â€¢%" : `${metrics.conversionRate || 0}%`}</p>
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "••%" : `${metrics.conversionRate || 0}%`}</p>
               </div>
 
               <div className="sd-card rounded-2xl p-3.5 sm:p-5 overflow-hidden min-w-0 flex flex-col justify-between" style={{ background: pax26?.secondaryBg, border: `1px solid ${pax26?.border}` }}>
@@ -348,7 +348,7 @@ export default function SalesDashboard() {
                   <Receipt size={16} className="shrink-0 ml-1" style={{ color: "#fb7185" }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>
-                  ₦{isFree ? "â€¢â€¢â€¢" : Number(metrics.averageOrderValue || 0).toLocaleString()}
+                  ₦{isFree ? "•••" : Number(metrics.averageOrderValue || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -357,7 +357,7 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Repeat Buyers</span>
                   <Users size={16} className="shrink-0 ml-1" style={{ color: "#22c55e" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "â€¢â€¢" : (metrics.repeatCustomers || 0)}</p>
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "••" : (metrics.repeatCustomers || 0)}</p>
               </div>
 
               <div className="sd-card rounded-2xl p-3.5 sm:p-5 overflow-hidden min-w-0 flex flex-col justify-between col-span-2 sm:col-span-1" style={{ background: pax26?.secondaryBg, border: `1px solid ${pax26?.border}` }}>
@@ -365,7 +365,7 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Paid Orders</span>
                   <ArrowUpRight size={16} className="shrink-0 ml-1" style={{ color: "#22c55e" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "â€¢â€¢" : (metrics.successfulOrdersCount || 0)}</p>
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>{isFree ? "••" : (metrics.successfulOrdersCount || 0)}</p>
               </div>
             </div>
 
@@ -453,7 +453,7 @@ export default function SalesDashboard() {
                                 </span>
                               )}
                               {order.orderSource === "storefront" && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>ðŸ›’ Store</span>
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}> Store</span>
                               )}
                             </div>
 
@@ -515,13 +515,13 @@ export default function SalesDashboard() {
                               <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: pax26?.textSecondary }}>Items Ordered</p>
                               {order.items.map((item, idx) => {
                                 const lineTotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
-                                const variantStr = (item.selectedVariants || []).map(v => `${v.label}: ${v.value}`).join(" Â· ");
+                                const variantStr = (item.selectedVariants || []).map(v => `${v.label}: ${v.value}`).join(" · ");
                                 return (
                                   <div key={idx} className="flex items-center gap-2.5">
                                     {item.imageUrl ? (
                                       <img src={item.imageUrl} alt={item.name} className="w-10 h-10 rounded-lg object-cover shrink-0" style={{ border: `1px solid ${pax26?.border}` }} />
                                     ) : (
-                                      <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-base" style={{ background: pax26?.bg }}>ðŸ“¦</div>
+                                      <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-base" style={{ background: pax26?.bg }}></div>
                                     )}
                                     <div className="flex-1 min-w-0">
                                       <p className="text-xs font-bold truncate" style={{ color: pax26?.textPrimary }}>
@@ -556,13 +556,13 @@ export default function SalesDashboard() {
                               {order.deliveryZoneTimeframe && (
                                 <div className="flex justify-between text-[10px]">
                                   <span style={{ color: pax26?.textSecondary }}>Est. delivery</span>
-                                  <span style={{ color: "#818cf8", fontWeight: 700 }}>ðŸ• {order.deliveryZoneTimeframe}</span>
+                                  <span style={{ color: "#818cf8", fontWeight: 700 }}> {order.deliveryZoneTimeframe}</span>
                                 </div>
                               )}
                               {order.fulfillmentMethod && (
                                 <div className="flex justify-between text-[10px]">
                                   <span style={{ color: pax26?.textSecondary }}>Fulfillment</span>
-                                  <span style={{ color: pax26?.textPrimary }}>{order.fulfillmentMethod === "pickup" ? "ðŸ¬ Store Pick-up" : "ðŸšš Home Delivery"}</span>
+                                  <span style={{ color: pax26?.textPrimary }}>{order.fulfillmentMethod === "pickup" ? " Store Pick-up" : " Home Delivery"}</span>
                                 </div>
                               )}
                               {(order.deliveryAddress || order.deliveryLocation) && (
@@ -630,7 +630,7 @@ export default function SalesDashboard() {
                           >
                             {processingOrderId === order._id && processingStatus === "delivered" ? (
                               <RefreshCw size={13} className="sd-spin" />
-                            ) : <span style={{ fontSize: "13px" }}>ðŸšš</span>}
+                            ) : <span style={{ fontSize: "13px" }}></span>}
                             {processingOrderId === order._id && processingStatus === "delivered" ? "Updatingâ€¦" : "Mark as Delivered"}
                           </button>
                         )}
@@ -687,7 +687,7 @@ export default function SalesDashboard() {
                                 </span>
                               )}
                               {order.orderSource === "storefront" && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>ðŸ›’</span>
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}></span>
                               )}
                             </div>
                             {(order.whatsappPhone || order.customerPhone) ? (
@@ -709,7 +709,7 @@ export default function SalesDashboard() {
                                 className="text-[9px] font-semibold text-emerald-400 mt-0.5 flex items-center gap-1 hover:text-emerald-300 transition-colors"
                                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
                               >
-                                ðŸ“¦ {order.items.length} {order.items.length === 1 ? "item" : "items"} â€” {isExpanded ? "â–² Hide" : "â–¼ View"}
+                                 {order.items.length} {order.items.length === 1 ? "item" : "items"} â€” {isExpanded ? "â–² Hide" : "â–¼ View"}
                               </button>
                             )}
                           </td>
@@ -740,7 +740,7 @@ export default function SalesDashboard() {
                                     <ExternalLink size={10} /> Link
                                   </a>
                                   <span className="text-[9px] font-semibold opacity-75" style={{ color: pax26?.textSecondary }}>
-                                    ðŸ•’ {new Date(order.paymentReceiptSubmittedAt || order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                     {new Date(order.paymentReceiptSubmittedAt || order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                   </span>
                                 </div>
                               </div>
@@ -802,7 +802,7 @@ export default function SalesDashboard() {
                                 {processingOrderId === order._id && processingStatus === "delivered" ? (
                                   <RefreshCw size={12} className="sd-spin" />
                                 ) : (
-                                  <span style={{ fontSize: "11px" }}>ðŸšš</span>
+                                  <span style={{ fontSize: "11px" }}></span>
                                 )}
                                 {processingOrderId === order._id && processingStatus === "delivered" ? "Updating..." : "Mark Delivered"}
                               </button>
@@ -874,11 +874,11 @@ export default function SalesDashboard() {
                                           { label: "Products Subtotal", value: `₦${subtotalVal.toLocaleString()}` },
                                           deliveryFeeVal > 0 && { label: "Delivery Fee", value: `₦${deliveryFeeVal.toLocaleString()}` },
                                           order.selectedZoneName && { label: "Delivery Zone", value: order.selectedZoneName },
-                                          order.deliveryZoneTimeframe && { label: "Est. Timeframe", value: `ðŸ• ${order.deliveryZoneTimeframe}` },
+                                          order.deliveryZoneTimeframe && { label: "Est. Timeframe", value: ` ${order.deliveryZoneTimeframe}` },
                                           { label: "Grand Total", value: `₦${totalVal.toLocaleString()}`, bold: true },
                                           order.deliveryAddress && { label: "Address", value: order.deliveryAddress || order.deliveryLocation },
                                           order.fulfillmentMethod && { label: "Fulfillment", value: order.fulfillmentMethod === "pickup" ? "Store Pick-up" : "Home Delivery" },
-                                          order.orderSource && { label: "Order Source", value: order.orderSource === "storefront" ? "ðŸ›’ Storefront" : "ðŸ’¬ WhatsApp Chat" },
+                                          order.orderSource && { label: "Order Source", value: order.orderSource === "storefront" ? " Storefront" : " WhatsApp Chat" },
                                         ].filter(Boolean).map((row, i) => (
                                           <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", padding: "3px 0", borderBottom: `1px solid rgba(255,255,255,0.05)` }}>
                                             <span style={{ color: pax26?.textSecondary }}>{row.label}</span>
@@ -964,7 +964,7 @@ export default function SalesDashboard() {
                     </p>
                     {selectedOrder.items?.length > 0 && (
                       <div className="text-[11px] p-2 rounded-lg bg-black/30 border border-slate-700/50 mt-1 max-h-24 overflow-y-auto">
-                        <p className="font-bold text-slate-300 mb-0.5">ðŸ“¦ Ordered Products:</p>
+                        <p className="font-bold text-slate-300 mb-0.5"> Ordered Products:</p>
                         <ul className="space-y-0.5 text-slate-400">
                           {selectedOrder.items.map((item, idx) => (
                             <li key={idx} className="flex items-center justify-between text-[10px]">
@@ -977,12 +977,12 @@ export default function SalesDashboard() {
                     )}
                     {selectedOrder.deliveryLocation && (
                       <p className="text-[11px] font-semibold text-sky-400 flex items-center gap-1 mt-0.5">
-                        <span>ðŸ“ Delivery Address:</span>
+                        <span> Delivery Address:</span>
                         <span className="truncate">{selectedOrder.deliveryLocation}</span>
                       </p>
                     )}
                     <p className="text-[10px] font-medium text-amber-400 flex items-center gap-1 mt-0.5">
-                      <span>ðŸ•’ Receipt Received:</span>
+                      <span> Receipt Received:</span>
                       <span className="font-bold">
                         {selectedOrder.paymentReceiptSubmittedAt
                           ? new Date(selectedOrder.paymentReceiptSubmittedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
