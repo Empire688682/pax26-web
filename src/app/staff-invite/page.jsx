@@ -76,7 +76,7 @@ export default function StaffInvitePage() {
     title: { fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: "0 0 6px", textAlign: "center" },
     sub:   { fontSize: "14px", color: "#64748b", textAlign: "center", margin: "0 0 28px", lineHeight: 1.6 },
     label: { fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "#64748b", display: "block", marginBottom: "6px" },
-    input: { width: "100%", padding: "12px 14px", borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "14px", outline: "none", boxSizing: "border-box", marginBottom: "16px" },
+    input: { width: "100%", padding: "12px 14px", borderRadius: "12px", border: "1px solid #e2e8f0", fontSize: "14px", outline: "none", boxSizing: "border-box", display: "block" },
     btn:   { width: "100%", padding: "13px", borderRadius: "12px", background: "#6366f1", color: "#fff", fontWeight: 700, fontSize: "14px", border: "none", cursor: "pointer" },
     err:   { background: "#fee2e2", color: "#dc2626", padding: "10px 14px", borderRadius: "10px", fontSize: "13px", marginBottom: "16px" },
   };
@@ -165,15 +165,18 @@ export default function StaffInvitePage() {
               placeholder="At least 8 characters"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px" }}
+              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px", boxSizing: "border-box" }}
               required
             />
             <button
               type="button"
               onClick={() => setShowPwd(v => !v)}
-              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: "13px", padding: "4px" }}
+              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", padding: "4px", display: "flex", alignItems: "center" }}
             >
-              {showPwd ? "🙈" : "👁"}
+              {showPwd
+                ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              }
             </button>
           </div>
 
@@ -184,15 +187,18 @@ export default function StaffInvitePage() {
               placeholder="Repeat password"
               value={confirm}
               onChange={e => setConfirm(e.target.value)}
-              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px" }}
+              style={{ ...styles.input, marginBottom: 0, paddingRight: "44px", boxSizing: "border-box" }}
               required
             />
             <button
               type="button"
               onClick={() => setShowConfirm(v => !v)}
-              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: "13px", padding: "4px" }}
+              style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", padding: "4px", display: "flex", alignItems: "center" }}
             >
-              {showConfirm ? "🙈" : "👁"}
+              {showConfirm
+                ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              }
             </button>
           </div>
 
