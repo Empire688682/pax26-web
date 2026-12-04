@@ -1,11 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 
-export const dynamic = "force-dynamic";
-
-export default function StaffInvitePage() {
+// Inner component contains useSearchParams — must be wrapped in Suspense
+function StaffInviteContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get("token");
@@ -214,5 +213,18 @@ export default function StaffInvitePage() {
         </p>
       </div>
     </div>
+  );
+}
+
+// Default export wraps the content in Suspense — required by Next.js 15 for useSearchParams
+export default function StaffInvitePage() {
+  return (
+    <Suspense fallback={
+      <div style={{ minHeight: "100vh", background: "#f0f4f9", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Outfit', sans-serif" }}>
+        <p style={{ color: "#64748b", fontSize: "14px" }}>Loading…</p>
+      </div>
+    }>
+      <StaffInviteContent />
+    </Suspense>
   );
 }
