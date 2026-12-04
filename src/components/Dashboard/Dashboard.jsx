@@ -883,7 +883,7 @@ export default function Dashboard() {
                 <div className="px-s6">
                   <Label text="Top Products" isDark={isDark} />
                   <div className={isDark ? "px-glass" : "px-glass-light"} style={{ overflow: "hidden" }}>
-                    {(analytics.topProducts).slice(0, 4).map((p, i, arr) => (
+                    {(analytics.topProducts).slice(0, 5).map((p, i, arr) => (
                       <div key={i} className="px-top-row"
                         style={{ borderBottomColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)", overflow: "hidden" }}>
                         <span className="px-mono" style={{ fontSize: 11, fontWeight: 900, color: textMuted, width: 20, flexShrink: 0 }}>#{i + 1}</span>

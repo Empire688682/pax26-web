@@ -62,8 +62,12 @@ export async function GET(req) {
         const endDateParam = searchParams.get("endDate");
         const exportFormat = searchParams.get("export"); // e.g. "csv" or "json"
 
+        // Default window uses plan's analytics days (0 = use plan-tier default)
+        const planDefaultDays = maxDays > 0 ? maxDays
+            : (plan === "enterprise" ? 365 : plan === "business" ? 180 : plan === "starter" ? 90 : 30);
+
         const defaultStart = new Date();
-        defaultStart.setDate(defaultStart.getDate() - 30);
+        defaultStart.setDate(defaultStart.getDate() - planDefaultDays);
 
         let start = startDateParam ? new Date(startDateParam) : defaultStart;
         let end = endDateParam ? new Date(endDateParam) : new Date();
