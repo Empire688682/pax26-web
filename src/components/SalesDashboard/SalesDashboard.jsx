@@ -1,4 +1,4 @@
-﻿"use client"
+﻿﻿"use client"
 
 import React, { useState, useEffect } from "react";
 import axios from "axios";
@@ -63,8 +63,13 @@ export default function SalesDashboard() {
   const [processingOrderId, setProcessingOrderId] = useState(null);
   const [processingStatus, setProcessingStatus] = useState(null);
 
+  // Default date range: use plan's salesAnalyticsDays (0 = unlimited → use 365)
+  // Falls back to 30 days for free plan
+  const planAnalyticsDays = userData?.paxAI?.salesAnalyticsDays ?? 30;
+  const defaultDays = planAnalyticsDays === 0 ? 365 : planAnalyticsDays;
+
   const [startDate, setStartDate] = useState(
-    new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split("T")[0]
+    new Date(new Date().setDate(new Date().getDate() - defaultDays)).toISOString().split("T")[0]
   );
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
 
@@ -273,8 +278,8 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Today's Sales</span>
                   <DollarSign size={16} className="shrink-0 ml-1" style={{ color: "#22c55e" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`â‚¦${(metrics.todaySales || 0).toLocaleString()}`}>
-                  â‚¦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.todaySales || 0).toLocaleString()}
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.todaySales || 0).toLocaleString()}`}>
+                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.todaySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -283,8 +288,8 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Weekly Sales</span>
                   <TrendingUp size={16} className="shrink-0 ml-1" style={{ color: primary }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`â‚¦${(metrics.weeklySales || 0).toLocaleString()}`}>
-                  â‚¦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.weeklySales || 0).toLocaleString()}
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.weeklySales || 0).toLocaleString()}`}>
+                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.weeklySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -293,8 +298,8 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Monthly Sales</span>
                   <ShoppingBag size={16} className="shrink-0 ml-1" style={{ color: "#eab308" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`â‚¦${(metrics.monthlySales || 0).toLocaleString()}`}>
-                  â‚¦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.monthlySales || 0).toLocaleString()}
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.monthlySales || 0).toLocaleString()}`}>
+                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.monthlySales || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -303,8 +308,8 @@ export default function SalesDashboard() {
                   <span className="text-[11px] sm:text-xs font-semibold truncate" style={{ color: pax26?.textSecondary }}>Total Revenue</span>
                   <BarChart2 size={16} className="shrink-0 ml-1" style={{ color: "#38bdf8" }} />
                 </div>
-                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`â‚¦${(metrics.totalSales || 0).toLocaleString()}`}>
-                  â‚¦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.totalSales || 0).toLocaleString()}
+                <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }} title={`₦${(metrics.totalSales || 0).toLocaleString()}`}>
+                  ₦{isFree ? "â€¢â€¢â€¢,â€¢â€¢â€¢" : (metrics.totalSales || 0).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -341,7 +346,7 @@ export default function SalesDashboard() {
                   <Receipt size={16} className="shrink-0 ml-1" style={{ color: "#fb7185" }} />
                 </div>
                 <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate" style={{ color: pax26?.textPrimary }}>
-                  â‚¦{isFree ? "â€¢â€¢â€¢" : Number(metrics.averageOrderValue || 0).toLocaleString()}
+                  ₦{isFree ? "â€¢â€¢â€¢" : Number(metrics.averageOrderValue || 0).toLocaleString()}
                 </p>
               </div>
 
@@ -478,7 +483,7 @@ export default function SalesDashboard() {
                           <div>
                             <span className="text-[10px] uppercase font-semibold block" style={{ color: pax26?.textSecondary }}>Total Amount</span>
                             <span className="text-lg font-black sd-mono" style={{ color: pax26?.textPrimary }}>
-                              â‚¦{totalVal.toLocaleString()}
+                              ₦{totalVal.toLocaleString()}
                             </span>
                           </div>
 
@@ -522,7 +527,7 @@ export default function SalesDashboard() {
                                       </p>
                                       {variantStr && <p className="text-[10px]" style={{ color: "#818cf8" }}>{variantStr}</p>}
                                     </div>
-                                    <span className="text-xs font-bold shrink-0 sd-mono" style={{ color: pax26?.textPrimary }}>â‚¦{lineTotal.toLocaleString()}</span>
+                                    <span className="text-xs font-bold shrink-0 sd-mono" style={{ color: pax26?.textPrimary }}>₦{lineTotal.toLocaleString()}</span>
                                   </div>
                                 );
                               })}
@@ -532,12 +537,12 @@ export default function SalesDashboard() {
                             <div className="px-3 py-2.5 space-y-1.5" style={{ borderTop: `1px solid rgba(99,102,241,0.15)`, background: "rgba(99,102,241,0.02)" }}>
                               <div className="flex justify-between text-xs">
                                 <span style={{ color: pax26?.textSecondary }}>Subtotal</span>
-                                <span className="font-semibold sd-mono" style={{ color: pax26?.textPrimary }}>â‚¦{subtotalVal.toLocaleString()}</span>
+                                <span className="font-semibold sd-mono" style={{ color: pax26?.textPrimary }}>₦{subtotalVal.toLocaleString()}</span>
                               </div>
                               {deliveryFeeVal > 0 && (
                                 <div className="flex justify-between text-xs">
                                   <span style={{ color: pax26?.textSecondary }}>Delivery fee</span>
-                                  <span className="font-semibold sd-mono" style={{ color: pax26?.textPrimary }}>â‚¦{deliveryFeeVal.toLocaleString()}</span>
+                                  <span className="font-semibold sd-mono" style={{ color: pax26?.textPrimary }}>₦{deliveryFeeVal.toLocaleString()}</span>
                                 </div>
                               )}
                               {order.selectedZoneName && (
@@ -566,7 +571,7 @@ export default function SalesDashboard() {
                               )}
                               <div className="flex justify-between text-xs font-bold pt-1" style={{ borderTop: `1px solid ${pax26?.border}` }}>
                                 <span style={{ color: pax26?.textSecondary }}>Grand Total</span>
-                                <span className="sd-mono" style={{ color: "#22c55e" }}>â‚¦{totalVal.toLocaleString()}</span>
+                                <span className="sd-mono" style={{ color: "#22c55e" }}>₦{totalVal.toLocaleString()}</span>
                               </div>
                             </div>
 
@@ -707,7 +712,7 @@ export default function SalesDashboard() {
                             )}
                           </td>
                           <td className="px-4 py-3 font-bold sd-mono whitespace-nowrap text-xs" style={{ color: pax26?.textPrimary }}>
-                            â‚¦{(order.totalPrice || 0).toLocaleString()}
+                            ₦{(order.totalPrice || 0).toLocaleString()}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             {order.paymentReceiptUrl ? (
@@ -851,7 +856,7 @@ export default function SalesDashboard() {
                                               <p style={{ margin: 0, fontSize: "11px", fontWeight: 700, color: pax26?.textPrimary }}>{item.quantity > 1 ? `${item.quantity}x ` : ""}{item.name}</p>
                                               {variantStr && <p style={{ margin: "1px 0 0", fontSize: "9px", color: "#6366f1", fontWeight: 600 }}>{variantStr}</p>}
                                             </div>
-                                            <span style={{ fontSize: "11px", fontWeight: 700, color: pax26?.textPrimary, whiteSpace: "nowrap" }}>â‚¦{lineTotal.toLocaleString()}</span>
+                                            <span style={{ fontSize: "11px", fontWeight: 700, color: pax26?.textPrimary, whiteSpace: "nowrap" }}>₦{lineTotal.toLocaleString()}</span>
                                           </div>
                                         );
                                       })}
@@ -864,11 +869,11 @@ export default function SalesDashboard() {
                                       <p style={{ margin: "0 0 8px", fontSize: "10px", fontWeight: 800, color: pax26?.textSecondary, textTransform: "uppercase", letterSpacing: "0.08em" }}>Order Details</p>
                                       <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
                                         {[
-                                          { label: "Products Subtotal", value: `â‚¦${subtotalVal.toLocaleString()}` },
-                                          deliveryFeeVal > 0 && { label: "Delivery Fee", value: `â‚¦${deliveryFeeVal.toLocaleString()}` },
+                                          { label: "Products Subtotal", value: `₦${subtotalVal.toLocaleString()}` },
+                                          deliveryFeeVal > 0 && { label: "Delivery Fee", value: `₦${deliveryFeeVal.toLocaleString()}` },
                                           order.selectedZoneName && { label: "Delivery Zone", value: order.selectedZoneName },
                                           order.deliveryZoneTimeframe && { label: "Est. Timeframe", value: `ðŸ• ${order.deliveryZoneTimeframe}` },
-                                          { label: "Grand Total", value: `â‚¦${totalVal.toLocaleString()}`, bold: true },
+                                          { label: "Grand Total", value: `₦${totalVal.toLocaleString()}`, bold: true },
                                           order.deliveryAddress && { label: "Address", value: order.deliveryAddress || order.deliveryLocation },
                                           order.fulfillmentMethod && { label: "Fulfillment", value: order.fulfillmentMethod === "pickup" ? "Store Pick-up" : "Home Delivery" },
                                           order.orderSource && { label: "Order Source", value: order.orderSource === "storefront" ? "ðŸ›’ Storefront" : "ðŸ’¬ WhatsApp Chat" },
@@ -922,7 +927,7 @@ export default function SalesDashboard() {
                         <p className="text-[10px] sd-mono" style={{ color: pax26?.textSecondary }}>{p.count} units sold</p>
                       </div>
                       <p className="text-xs sm:text-sm font-bold sd-mono shrink-0" style={{ color: "#22c55e" }}>
-                        â‚¦{(p.revenue || 0).toLocaleString()}
+                        ₦{(p.revenue || 0).toLocaleString()}
                       </p>
                     </div>
                   ))
@@ -953,7 +958,7 @@ export default function SalesDashboard() {
                 {selectedOrder && (
                   <div className="mt-1 flex flex-col gap-1">
                     <p className="text-xs leading-normal" style={{ color: pax26?.textSecondary || "#94a3b8" }}>
-                      Order <strong>#{selectedOrder.orderCode || selectedOrder._id?.toString()?.slice(-6)}</strong> for <strong>{selectedOrder.customerName || "Customer"}</strong> ({selectedOrder.customerPhone}) - <span className="font-bold text-emerald-400">â‚¦{selectedOrder.totalPrice?.toLocaleString()}</span>
+                      Order <strong>#{selectedOrder.orderCode || selectedOrder._id?.toString()?.slice(-6)}</strong> for <strong>{selectedOrder.customerName || "Customer"}</strong> ({selectedOrder.customerPhone}) - <span className="font-bold text-emerald-400">₦{selectedOrder.totalPrice?.toLocaleString()}</span>
                     </p>
                     {selectedOrder.items?.length > 0 && (
                       <div className="text-[11px] p-2 rounded-lg bg-black/30 border border-slate-700/50 mt-1 max-h-24 overflow-y-auto">
@@ -962,7 +967,7 @@ export default function SalesDashboard() {
                           {selectedOrder.items.map((item, idx) => (
                             <li key={idx} className="flex items-center justify-between text-[10px]">
                               <span>â€¢ {item.quantity}x {item.name}</span>
-                              <span className="font-mono text-emerald-400 font-bold">â‚¦{(item.price * item.quantity).toLocaleString()}</span>
+                              <span className="font-mono text-emerald-400 font-bold">₦{(item.price * item.quantity).toLocaleString()}</span>
                             </li>
                           ))}
                         </ul>
