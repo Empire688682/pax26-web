@@ -67,14 +67,28 @@ export default function SalesDashboard() {
   // 0 or null = use plan-tier default (enterprise/business → 365, starter → 90, free → 30)
   const planAnalyticsDaysRaw = userData?.paxAI?.salesAnalyticsDays;
   const plan = userData?.paxAI?.plan || "free";
-  const defaultDays = (!planAnalyticsDaysRaw || planAnalyticsDaysRaw === 0)
-    ? (plan === "enterprise" ? 365 : plan === "business" ? 180 : plan === "starter" ? 90 : 30)
-    : planAnalyticsDaysRaw;
+
+  const getPlanDefaultDays = (p, days) => {
+    if (days && days > 0) return days;
+    return p === "enterprise" ? 365 : p === "business" ? 180 : p === "starter" ? 90 : 30;
+  };
+
+  const defaultDays = getPlanDefaultDays(plan, planAnalyticsDaysRaw);
 
   const [startDate, setStartDate] = useState(
     new Date(new Date().setDate(new Date().getDate() - defaultDays)).toISOString().split("T")[0]
   );
   const [endDate, setEndDate] = useState(new Date().toISOString().split("T")[0]);
+  const [dateInitialized, setDateInitialized] = useState(false);
+
+  // Re-initialize date range once userData actually loads (avoids free-plan default on refresh)
+  useEffect(() => {
+    if (!userData?.paxAI?.plan) return;  // still loading
+    if (dateInitialized) return;         // already set by real data
+    const days = getPlanDefaultDays(userData.paxAI.plan, userData.paxAI?.salesAnalyticsDays);
+    setStartDate(new Date(new Date().setDate(new Date().getDate() - days)).toISOString().split("T")[0]);
+    setDateInitialized(true);
+  }, [userData?.paxAI?.plan, userData?.paxAI?.salesAnalyticsDays]);
 
   const primary = pax26?.primary || "#4f46e5";
   const isDark = pax26?.bg === "#0f172a" || pax26?.bg === "#000000";
@@ -146,14 +160,14 @@ export default function SalesDashboard() {
   const topProducts = data?.topProducts || [];
   const salesTrend = data?.salesTrend || [];
 
-  // Row hover color â€” subtle in both modes
+  // Row hover color — subtle in both modes
   const rowHoverBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.035)";
 
   const getStatusBadgeStyle = (status) => {
     switch (status) {
       case "paid":
       case "confirmed":
-        return { bg: "rgba(34,197,94,0.15)", color: "#22c55e", label: "Paid âœ“" };
+        return { bg: "rgba(34,197,94,0.15)", color: "#22c55e", label: "Paid ✓" };
       case "delivered":
         return { bg: "rgba(99,102,241,0.15)", color: "#818cf8", label: "Delivered " };
       case "cancelled":
@@ -268,7 +282,7 @@ export default function SalesDashboard() {
                 </button>
 
                 <p className="text-[11px] text-emerald-400 font-medium">
-                  âœ“ Recent Transactions & Payment Receipt verification below are 100% free!
+                  ✓ Recent Transactions & Payment Receipt verification below are 100% free!
                 </p>
               </div>
             )}
@@ -457,7 +471,7 @@ export default function SalesDashboard() {
                               )}
                             </div>
 
-                            {/* â”€â”€ Phone â†’ inbox thread â”€â”€ */}
+                            {/* â”€â”€ Phone → inbox thread â”€â”€ */}
                             {(order.whatsappPhone || order.customerPhone) ? (
                               <button
                                 onClick={() => router.push(`/dashboard/automations/whatsapp-inbox?phone=${encodeURIComponent(order.whatsappPhone || order.customerPhone)}`)}
@@ -501,7 +515,7 @@ export default function SalesDashboard() {
                             >
                               <Package size={13} />
                               {order.items.length} {order.items.length === 1 ? "item" : "items"}
-                              <span style={{ fontSize: "10px" }}>{isMobileExpanded ? "â–²" : "â–¼"}</span>
+                              <span style={{ fontSize: "10px" }}>{isMobileExpanded ? "▲" : "▼"}</span>
                             </button>
                           )}
                         </div>
@@ -604,7 +618,7 @@ export default function SalesDashboard() {
                               {processingOrderId === order._id && processingStatus === "confirmed" ? (
                                 <RefreshCw size={13} className="sd-spin" />
                               ) : <CheckCircle size={13} />}
-                              {processingOrderId === order._id && processingStatus === "confirmed" ? "Confirmingâ€¦" : "Confirm Payment"}
+                              {processingOrderId === order._id && processingStatus === "confirmed" ? "Confirming..." : "Confirm Payment"}
                             </button>
                             <button
                               onClick={() => handleOrderStatus(order._id, "cancelled")}
@@ -631,7 +645,7 @@ export default function SalesDashboard() {
                             {processingOrderId === order._id && processingStatus === "delivered" ? (
                               <RefreshCw size={13} className="sd-spin" />
                             ) : <span style={{ fontSize: "13px" }}></span>}
-                            {processingOrderId === order._id && processingStatus === "delivered" ? "Updatingâ€¦" : "Mark as Delivered"}
+                            {processingOrderId === order._id && processingStatus === "delivered" ? "Updating..." : "Mark as Delivered"}
                           </button>
                         )}
 
@@ -709,7 +723,7 @@ export default function SalesDashboard() {
                                 className="text-[9px] font-semibold text-emerald-400 mt-0.5 flex items-center gap-1 hover:text-emerald-300 transition-colors"
                                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
                               >
-                                 {order.items.length} {order.items.length === 1 ? "item" : "items"} â€” {isExpanded ? "â–² Hide" : "â–¼ View"}
+                                 {order.items.length} {order.items.length === 1 ? "item" : "items"} — {isExpanded ? "▲ Hide" : "▼ View"}
                               </button>
                             )}
                           </td>
@@ -828,13 +842,13 @@ export default function SalesDashboard() {
                                   <div>
                                     <p style={{ margin: 0, fontSize: "11px", fontWeight: 800, color: "#eab308" }}>Always verify in WhatsApp Inbox</p>
                                     <p style={{ margin: "2px 0 0", fontSize: "10px", color: pax26?.textSecondary, lineHeight: 1.5 }}>
-                                      The order summary below comes from the storefront database. While highly accurate, always cross-check with the customer&apos;s original message in the WhatsApp Inbox â€” it is the 100% source of truth.{" "}
+                                      The order summary below comes from the storefront database. While highly accurate, always cross-check with the customer&apos;s original message in the WhatsApp Inbox — it is the 100% source of truth.{" "}
                                       {(order.whatsappPhone || order.customerPhone) && (
                                         <button
                                           onClick={() => router.push(`/dashboard/automations/whatsapp-inbox?phone=${encodeURIComponent(order.whatsappPhone || order.customerPhone)}`)}
                                           style={{ background: "none", border: "none", cursor: "pointer", color: "#6366f1", fontWeight: 700, fontSize: "10px", padding: 0, textDecoration: "underline" }}
                                         >
-                                          Open inbox for {order.whatsappPhone || order.customerPhone} â†’
+                                          Open inbox for {order.whatsappPhone || order.customerPhone} →
                                         </button>
                                       )}
                                     </p>
@@ -894,7 +908,7 @@ export default function SalesDashboard() {
                                         style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.25)", color: "#818cf8", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
                                       >
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.36 5.07L2 22l5.07-1.36C8.42 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" opacity=".3"/></svg>
-                                        Open conversation with {order.whatsappPhone || order.customerPhone} â†’
+                                        Open conversation with {order.whatsappPhone || order.customerPhone} →
                                       </button>
                                     )}
                                   </div>
@@ -968,7 +982,7 @@ export default function SalesDashboard() {
                         <ul className="space-y-0.5 text-slate-400">
                           {selectedOrder.items.map((item, idx) => (
                             <li key={idx} className="flex items-center justify-between text-[10px]">
-                              <span>â€¢ {item.quantity}x {item.name}</span>
+                              <span>• {item.quantity}x {item.name}</span>
                               <span className="font-mono text-emerald-400 font-bold">₦{(item.price * item.quantity).toLocaleString()}</span>
                             </li>
                           ))}
