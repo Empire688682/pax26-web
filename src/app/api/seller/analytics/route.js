@@ -227,7 +227,7 @@ export async function GET(req) {
             ...confirmedInRange.filter(
                 (o) => !pendingOrdersAll.some((p) => p._id.toString() === o._id.toString())
             ),
-        ].slice(0, 15);
+        ]; // No slice — return all orders, component handles pagination
 
         return NextResponse.json({
             success: true,

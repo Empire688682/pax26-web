@@ -97,6 +97,7 @@ export default function SalesDashboard() {
   const isStarter = plan === "starter";
 
   useEffect(() => {
+    setVisibleCount(15); // reset pagination on date change
     fetchAnalytics();
   }, [startDate, endDate]);
 
@@ -157,6 +158,9 @@ export default function SalesDashboard() {
 
   const metrics = data?.metrics || {};
   const recentOrders = data?.recentOrders || [];
+  const [visibleCount, setVisibleCount] = useState(15);
+  const visibleOrders = recentOrders.slice(0, visibleCount);
+  const hasMore = visibleCount < recentOrders.length;
   const topProducts = data?.topProducts || [];
   const salesTrend = data?.salesTrend || [];
 
@@ -431,8 +435,7 @@ export default function SalesDashboard() {
                   <p className="text-[11px]" style={{ color: pax26?.textSecondary }}>Verify payment receipts and send customer receipts</p>
                 </div>
                 <span className="text-xs px-2.5 py-1 rounded-full font-medium shrink-0" style={{ background: pax26?.bg, color: pax26?.textSecondary }}>
-                  {recentOrders.length} {recentOrders.length === 1 ? 'order' : 'orders'}
-                </span>
+                  {recentOrders.length} {recentOrders.length === 1 ? 'order' : 'orders'}                </span>
               </div>
 
               {/* MOBILE CARDS VIEW (< lg) */}
@@ -443,7 +446,7 @@ export default function SalesDashboard() {
                     <p className="text-sm">No sales orders recorded</p>
                   </div>
                 ) : (
-                  recentOrders.map(order => {
+                  visibleOrders.map(order => {
                     const statusBadge = getStatusBadgeStyle(order.status);
                     const isMobileExpanded = selectedOrder?._id === order._id && selectedOrder?._expandedSummary;
                     const deliveryFeeVal = Number(order.deliveryFee) || 0;
@@ -680,7 +683,7 @@ export default function SalesDashboard() {
                         <td colSpan="6" className="text-center py-8" style={{ color: pax26?.textSecondary }}>No sales orders recorded</td>
                       </tr>
                     ) : (
-                      recentOrders.map(order => {
+                      visibleOrders.map(order => {
                         const isExpanded = selectedOrder?._id === order._id && selectedOrder?._expandedSummary;
                         const deliveryFeeVal = Number(order.deliveryFee) || 0;
                         const totalVal = Number(order.totalPrice) || 0;
@@ -924,6 +927,35 @@ export default function SalesDashboard() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Load More / Pagination */}
+              {recentOrders.length > 15 && (
+                <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-t" style={{ borderColor: pax26?.border }}>
+                  <span className="text-xs" style={{ color: pax26?.textSecondary }}>
+                    Showing {Math.min(visibleCount, recentOrders.length)} of {recentOrders.length} orders
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {visibleCount > 15 && (
+                      <button
+                        onClick={() => setVisibleCount(v => Math.max(15, v - 15))}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                        style={{ background: pax26?.bg, border: `1px solid ${pax26?.border}`, color: pax26?.textSecondary }}
+                      >
+                        ← Previous
+                      </button>
+                    )}
+                    {hasMore && (
+                      <button
+                        onClick={() => setVisibleCount(v => v + 15)}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                        style={{ background: `${pax26?.primary}18`, border: `1px solid ${pax26?.primary}35`, color: pax26?.primary }}
+                      >
+                        Load 15 more →
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Top Products */}
