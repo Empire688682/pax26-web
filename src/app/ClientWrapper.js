@@ -45,8 +45,14 @@ const AppShell = ({ children }) => {
   const isDashboardRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/fund-wallet") || pathname.startsWith("/transactions") || pathname.startsWith("/profile") || pathname.startsWith("/notifications");
   const isInbox = pathname === "/dashboard/automations/whatsapp-inbox";
   const isStore = pathname.startsWith("/store");
-  const hideFooter = isDashboardRoute || isInbox || isStore;
-  const hideHeader = isInbox || isStore;
+  const isChurch = pathname.startsWith("/church");
+  const hideFooter = isDashboardRoute || isInbox || isStore || isChurch;
+  const hideHeader = isInbox || isStore || isChurch;
+
+  // Church pages manage their own layout entirely — render children only
+  if (isChurch) {
+    return <>{children}</>;
+  }
 
   return (
     <LaunchGate>
