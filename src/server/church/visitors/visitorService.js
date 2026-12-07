@@ -6,9 +6,7 @@ import MemberModel from "../membership/memberModel";
 import ChurchStaffModel from "../tenancy/staffModel";
 import { audit } from "../tenancy/auditService";
 
-function normalizePhone(raw) {
-  return raw ? String(raw).replace(/[^\d]/g, "") : "";
-}
+import { normalizePhone } from "../shared/i18n";
 
 /** Build default follow-up task schedule relative to firstVisitDate */
 function defaultTasks(anchor = new Date()) {

@@ -29,7 +29,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "postbuild": "next-sitemap"
+    "postbuild": "next-sitemap",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:church": "vitest run src/server/church/__tests__"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -70,6 +73,8 @@
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.5.7",
-    "tailwindcss": "^4"
+    "mongodb-memory-server": "^11.4.0",
+    "tailwindcss": "^4",
+    "vitest": "^5.1.2"
   }
 }

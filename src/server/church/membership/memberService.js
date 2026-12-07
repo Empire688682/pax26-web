@@ -7,10 +7,7 @@ import ChurchModel from "../tenancy/churchModel";
 import { effectiveLimits } from "../tenancy/service";
 import { audit } from "../tenancy/auditService";
 
-function normalizePhone(raw) {
-  if (!raw) return "";
-  return String(raw).replace(/[^\d]/g, "");
-}
+import { normalizePhone } from "../shared/i18n";
 
 /**
  * List members with filtering/search/pagination.

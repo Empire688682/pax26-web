@@ -1,9 +1,9 @@
-// app/api/webhooks/whatsapp/route.js
-
 import { NextResponse, after } from "next/server";
 import { connectDb } from "@/app/ults/db/ConnectDb";
 import AIMessageModel from "@/app/ults/models/AIMessageModel";
 import { handleIncomingWhatsApp } from "@/app/lib/aiService/handleIncomingWhatsapp";
+import { handleChurchIncomingWhatsApp } from "@/server/church/communication/churchWhatsappHandler";
+import ChurchModel from "@/server/church/tenancy/churchModel";
 
 export const maxDuration = 60; // Allow up to 60s for background execution on Vercel Pro/serverless
 
@@ -73,7 +73,19 @@ export async function POST(req) {
         console.log("handleIncomingWhatsApp (triggering background execution)");
         after(async () => {
             try {
-                await handleIncomingWhatsApp(entry);
+                // ── Church-first tenant resolution ────────────────────────
+                // If this phoneNumberId belongs to a Church, route to the
+                // church handler. Fall back to the existing Pax26 seller/automation handler.
+                const phoneNumberId = entry?.entry?.[0]?.changes?.[0]?.value?.metadata?.phone_number_id || "";
+                const church = phoneNumberId
+                    ? await ChurchModel.findOne({ "whatsapp.phoneNumberId": phoneNumberId, status: "active" }).lean()
+                    : null;
+
+                if (church) {
+                    await handleChurchIncomingWhatsApp(entry, church);
+                } else {
+                    await handleIncomingWhatsApp(entry);
+                }
             } catch (err) {
                 console.error("❌ Background handleIncomingWhatsApp error:", err);
             }
@@ -88,4 +100,4 @@ export async function POST(req) {
             { status: 500 }
         );
     }
-}
+}

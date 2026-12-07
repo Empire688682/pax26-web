@@ -11,6 +11,10 @@
     {
       "path": "/api/church/cron/followup-overdue",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/church/cron/plan-lifecycle",
+      "schedule": "0 2 * * *"
     }
   ]
 }

@@ -33,6 +33,7 @@ export default function OverviewPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Stat label="Total members" value={data.members?.total ?? 0} sub={`${data.members?.active ?? 0} active`} color="bg-blue-50 text-blue-800" />
         <Stat label="Visitors (30 days)" value={data.visitors?.thisMonth ?? 0} sub={`${data.visitors?.total ?? 0} all time`} color="bg-purple-50 text-purple-800" />
+        <Stat label="Attendance (30 days)" value={data.attendance?.last30Days ?? 0} sub="check-ins recorded" color="bg-teal-50 text-teal-800" />
         <Stat label="Overdue follow-ups" value={data.visitors?.overdueFollowUps ?? 0} sub={data.visitors?.overdueFollowUps > 0 ? "needs attention" : "all clear"} color="bg-amber-50 text-amber-800" />
         <Stat
           label="WhatsApp quota left"

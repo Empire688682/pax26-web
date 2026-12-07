@@ -142,9 +142,10 @@ export function withChurchRoute(handler, opts = {}) {
       if (opts.entitlement) {
         const moduleActive = church.modules?.[opts.entitlement] === true;
         if (!moduleActive) {
+          const planName = church.subscription?.plan ?? "starter";
           return fail(
             "ENTITLEMENT_REQUIRED",
-            `The ${opts.entitlement} module is not active on your plan. Upgrade or contact support.`,
+            `The ${opts.entitlement} module is not included in your ${planName} plan. Upgrade at /church/dashboard/billing.`,
           );
         }
       }

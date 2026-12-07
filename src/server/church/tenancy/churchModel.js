@@ -72,18 +72,18 @@ const ChurchSchema = new mongoose.Schema(
 
     // ── Module activation (feature flags, backend-enforced) ─
     modules: {
-      membership: { type: Boolean, default: true },
-      visitors: { type: Boolean, default: true },
-      followup: { type: Boolean, default: true },
+      membership:    { type: Boolean, default: true },
+      visitors:      { type: Boolean, default: true },
+      followup:      { type: Boolean, default: true },
       communication: { type: Boolean, default: true },
-      attendance: { type: Boolean, default: false },
-      departments: { type: Boolean, default: false },
-      events: { type: Boolean, default: false },
-      pastoral: { type: Boolean, default: false },
-      sermons: { type: Boolean, default: false },
-      media: { type: Boolean, default: false },
-      finance: { type: Boolean, default: false },
-      analytics: { type: Boolean, default: true },
+      attendance:    { type: Boolean, default: true },
+      departments:   { type: Boolean, default: true },
+      events:        { type: Boolean, default: true },
+      pastoral:      { type: Boolean, default: true },
+      sermons:       { type: Boolean, default: true },
+      media:         { type: Boolean, default: false },
+      finance:       { type: Boolean, default: false },
+      analytics:     { type: Boolean, default: true },
     },
 
     // ── Custom roles (subset of owner permissions, validated in rbac) ─
@@ -128,6 +128,8 @@ const ChurchSchema = new mongoose.Schema(
         whatsappMessagesThisMonth: { type: Number, default: 0 },
         usageMonth: { type: String, default: "" }, // "2026-12"
       },
+      // Lifecycle tracking
+      reminderSent: { type: Boolean, default: false },
     },
 
     // ── Lifecycle ─────────────────────────────────────────
