@@ -62,6 +62,10 @@ export const POST = withChurchRoute(async (ctx, req) => {
       }
 
       case "sermon_summarize": {
+        // Sermon summarize requires the sermons module
+        if (!ctx.church.modules?.sermons) {
+          return fail("ENTITLEMENT_REQUIRED", "Sermon summaries require the Sermons module. Upgrade at /church/dashboard/billing.");
+        }
         let sermonData = body;
         if (body.sermonId) {
           const s = await getSermon(ctx, body.sermonId);
@@ -92,4 +96,4 @@ export const POST = withChurchRoute(async (ctx, req) => {
     if (err?.code) return fail(err.code, err.message);
     return fail("UPSTREAM_FAILED", "AI assistant is temporarily unavailable. Please try again.", null, 502);
   }
-}, { permission: "members.view", entitlement: "sermons" }); // any staff with dashboard access can use AI
+}, { permission: "members.view" }); // any authenticated staff can use AI drafting

@@ -48,6 +48,25 @@ export default function ChurchSettingsPage() {
       {flash && <div className="p-3 bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg">{flash}</div>}
       {err && <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{err}</div>}
 
+      {/* WhatsApp status */}
+      <div className="bg-white rounded-xl p-5 shadow-sm space-y-2 text-sm">
+        <div className="font-semibold text-gray-800 mb-1">WhatsApp</div>
+        {church?.whatsapp?.connected && church?.whatsapp?.phoneNumberId ? (
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-green-500 flex-shrink-0"/>
+            <span className="text-gray-700 font-medium">{church.whatsapp.displayPhone}</span>
+            <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-semibold">Connected</span>
+            <a href="/church/dashboard/whatsapp" className="ml-auto text-xs text-blue-600 hover:underline">Manage →</a>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-gray-300 flex-shrink-0"/>
+            <span className="text-gray-500">Not connected</span>
+            <a href="/church/dashboard/whatsapp" className="ml-auto text-xs text-blue-600 font-medium hover:underline">Connect now →</a>
+          </div>
+        )}
+      </div>
+
       {/* Read-only info */}
       <div className="bg-white rounded-xl p-5 shadow-sm space-y-2 text-sm">
         <div className="font-semibold text-gray-800 mb-1">Plan & quota</div>
