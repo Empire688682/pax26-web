@@ -3,7 +3,7 @@
  * POST /api/church/v1/members — create (plan limit + dedupe enforced)
  */
 import { z } from "zod";
-import { fail, created } from "@/server/church/shared/responses";
+import { ok, fail, created } from "@/server/church/shared/responses";
 import { withChurchRoute } from "@/server/church/shared/middleware";
 import { listMembers, createMember } from "@/server/church/membership/memberService";
 

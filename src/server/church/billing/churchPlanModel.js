@@ -77,6 +77,7 @@ export async function seedChurchPlans() {
     },
     {
       key: "enterprise", label: "Enterprise", isActive: true, priceNGN: 0, sortOrder: 4,
+      // priceNGN: 0 on Enterprise = custom quote (not free — contact sales)
       limits: { members: 0, staff: 0, whatsappMessages: 0, departments: 0, campuses: 0 },
       modules: { membership:true, visitors:true, followup:true, communication:true, attendance:true, departments:true, events:true, pastoral:true, sermons:true, media:true, finance:true, analytics:true, ai:true },
       features: { csvImport:true, csvExport:true, customRoles:true, publicPortal:true, whatsappConnect:true, prioritySupport:true },

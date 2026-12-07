@@ -6,9 +6,29 @@ import { churchApi, fmtDate } from "@/app/church/lib/churchClient";
 const PLAN_ICONS = { starter:"🌱", growth:"🌿", pro:"⚡", enterprise:"🏛️" };
 
 function PlanCard({ plan, current, onUpgrade }) {
-  const isCurrent = current?.subscription?.plan === plan.key;
-  const isDowngrade = ["starter","growth","pro","enterprise"].indexOf(plan.key) <
-    ["starter","growth","pro","enterprise"].indexOf(current?.subscription?.plan);
+  const isCurrent  = current?.subscription?.plan === plan.key;
+  const currentRank = ["starter","growth","pro","enterprise"].indexOf(current?.subscription?.plan);
+  const thisRank    = ["starter","growth","pro","enterprise"].indexOf(plan.key);
+  const isDowngrade = thisRank < currentRank;
+  const isEnterprise = plan.key === "enterprise";
+
+  const priceLabel = isEnterprise
+    ? "Custom pricing"
+    : plan.priceNGN === 0
+    ? "Free"
+    : `₦${plan.priceNGN.toLocaleString()}/month`;
+
+  const buttonLabel = isCurrent
+    ? "Current plan"
+    : isEnterprise
+    ? "Contact sales"
+    : isDowngrade
+    ? "Switch to Free"
+    : "Upgrade";
+
+  const buttonAction = isEnterprise
+    ? () => window.location.href = "mailto:hello@pax26.com?subject=Pax26 Church Enterprise Plan"
+    : () => onUpgrade(plan.key);
 
   return (
     <div className={`rounded-2xl p-5 border-2 transition ${isCurrent ? "border-blue-500 bg-blue-50" : "border-gray-200 bg-white hover:border-blue-300"}`}>
@@ -16,9 +36,7 @@ function PlanCard({ plan, current, onUpgrade }) {
         <span className="text-2xl">{PLAN_ICONS[plan.key]}</span>
         <div>
           <div className="font-bold text-gray-900">{plan.label}</div>
-          <div className="text-sm text-gray-500">
-            {plan.priceNGN === 0 ? "Free" : `₦${plan.priceNGN.toLocaleString()}/month`}
-          </div>
+          <div className="text-sm text-gray-500">{priceLabel}</div>
         </div>
         {isCurrent && <span className="ml-auto px-2 py-0.5 rounded-full bg-blue-600 text-white text-xs font-medium">Current</span>}
       </div>
@@ -32,20 +50,24 @@ function PlanCard({ plan, current, onUpgrade }) {
         {plan.modules.sermons  && <li>📖 Sermon library</li>}
         {plan.modules.ai       && <li>✨ AI assistant</li>}
         {plan.features.csvImport && <li>📥 CSV import/export</li>}
+        {isEnterprise && <li>🎯 Dedicated support</li>}
+        {isEnterprise && <li>🔧 Custom setup & onboarding</li>}
       </ul>
 
       <button
         disabled={isCurrent}
-        onClick={() => onUpgrade(plan.key)}
+        onClick={buttonAction}
         className={`w-full py-2 rounded-xl text-sm font-semibold transition ${
           isCurrent
             ? "bg-gray-100 text-gray-400 cursor-default"
+            : isEnterprise
+            ? "bg-gray-900 hover:bg-gray-700 text-white"
             : isDowngrade
             ? "border border-gray-300 text-gray-600 hover:bg-gray-50"
             : "bg-blue-600 hover:bg-blue-700 text-white"
         }`}
       >
-        {isCurrent ? "Current plan" : plan.priceNGN === 0 ? "Switch to Free" : "Upgrade"}
+        {buttonLabel}
       </button>
     </div>
   );
@@ -93,6 +115,7 @@ export default function BillingPage() {
   }, [ref]);
 
   const upgrade = async (planKey) => {
+    if (planKey === "enterprise") return; // handled by Contact Sales button directly
     if (!confirm(`Switch to the ${planKey} plan?`)) return;
     setBusy(true); setErr(""); setFlash("");
     try {
