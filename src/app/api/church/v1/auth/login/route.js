@@ -31,30 +31,30 @@ export async function POST(req) {
 
     const { staff, church, token } = await loginStaff(parsed.data);
 
-    const res = ok({
-      token, // mobile/bearer use
-      staff: {
-        _id: staff._id,
-        name: staff.name,
-        email: staff.email,
-        role: staff.role,
-        title: staff.title,
+    return Response.json(
+      {
+        success: true,
+        data: {
+          token,
+          staff: { _id: staff._id, name: staff.name, email: staff.email, role: staff.role, title: staff.title },
+          church: {
+            _id: church._id,
+            name: church.name,
+            slug: church.slug,
+            timezone: church.timezone,
+            logoUrl: church.logoUrl,
+            modules: church.modules,
+            limits: effectiveLimits(church),
+          },
+        },
       },
-      church: {
-        _id: church._id,
-        name: church.name,
-        slug: church.slug,
-        timezone: church.timezone,
-        logoUrl: church.logoUrl,
-        modules: church.modules,
-        limits: effectiveLimits(church),
+      {
+        status: 200,
+        headers: {
+          "Set-Cookie": `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=${parsed.data.isMobile ? 2592000 : 86400}; SameSite=Lax`,
+        },
       },
-    });
-    res.headers.append(
-      "Set-Cookie",
-      `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=${parsed.data.isMobile ? 2592000 : 86400}; SameSite=Lax; Secure`,
     );
-    return res;
   } catch (err) {
     if (err?.code) return fail(err.code, err.message);
     console.error("[church login] error:", err.message, err.stack);

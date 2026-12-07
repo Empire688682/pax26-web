@@ -94,21 +94,23 @@ export async function POST(req) {
 
     const token = issueChurchToken(owner);
 
-    const res = ok({
-      church: {
-        _id: church._id,
-        name: church.name,
-        slug: church.slug,
-        plan: "starter",
+    // Build response with cookie in one shot (Response.json() is immutable)
+    return Response.json(
+      {
+        success: true,
+        data: {
+          church: { _id: church._id, name: church.name, slug: church.slug, plan: "starter" },
+          staff: { _id: owner._id, name: owner.name, email: owner.email, role: "owner" },
+          token,
+        },
       },
-      staff: { _id: owner._id, name: owner.name, email: owner.email, role: "owner" },
-      token,
-    });
-    res.headers.append(
-      "Set-Cookie",
-      `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax; Secure`,
+      {
+        status: 200,
+        headers: {
+          "Set-Cookie": `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax`,
+        },
+      },
     );
-    return res;
   } catch (err) {
     if (err?.code && ["VALIDATION_ERROR", "CONFLICT", "NOT_FOUND", "QUOTA_EXCEEDED", "AUTH_REQUIRED", "FORBIDDEN"].includes(err.code)) {
       return fail(err.code, err.message);

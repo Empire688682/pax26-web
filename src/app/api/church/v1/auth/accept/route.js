@@ -31,16 +31,22 @@ export async function POST(req) {
     const church = await ChurchModel.findById(staff.churchId).lean();
     const token = issueChurchToken(staff);
 
-    const res = ok({
-      token,
-      staff: { _id: staff._id, name: staff.name, email: staff.email, role: staff.role },
-      church: { _id: church._id, name: church.name, slug: church.slug, modules: church.modules, limits: effectiveLimits(church) },
-    });
-    res.headers.append(
-      "Set-Cookie",
-      `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax; Secure`,
+    return Response.json(
+      {
+        success: true,
+        data: {
+          token,
+          staff: { _id: staff._id, name: staff.name, email: staff.email, role: staff.role },
+          church: { _id: church._id, name: church.name, slug: church.slug, modules: church.modules, limits: effectiveLimits(church) },
+        },
+      },
+      {
+        status: 200,
+        headers: {
+          "Set-Cookie": `ChurchToken=${token}; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax`,
+        },
+      },
     );
-    return res;
   } catch (err) {
     if (err?.code) return fail(err.code, err.message);
     console.error("[church accept] error:", err.message, err.stack);
