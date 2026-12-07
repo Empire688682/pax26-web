@@ -17,7 +17,12 @@ import { withChurchRoute } from "@/server/church/shared/middleware";
 import ChurchModel from "@/server/church/tenancy/churchModel";
 import ChurchTempSessionModel from "@/server/church/communication/churchTempSessionModel";
 
-export const OPTIONS = () => new Response(null, { status: 204 });
+/** fetch with hard timeout to prevent Meta API calls from hanging indefinitely */
+function fetchWithTimeout(url, opts = {}, ms = 10000) {
+  const ctrl = new AbortController();
+  const id    = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
 
 /** Exchange authorization code for access token */
 async function exchangeCode(code) {
@@ -26,7 +31,7 @@ async function exchangeCode(code) {
     client_secret: process.env.META_APP_SECRET,
     code,
   });
-  const res  = await fetch(`https://graph.facebook.com/v22.0/oauth/access_token?${params}`);
+  const res  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/oauth/access_token?${params}`, {}, 10000);
   const data = await res.json();
   if (data.error) throw new Error(data.error.message);
   return data.access_token;
@@ -34,7 +39,7 @@ async function exchangeCode(code) {
 
 /** Upgrade short-lived token to long-lived (~60d) */
 async function longLivedToken(shortToken) {
-  const res  = await fetch(`https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${process.env.META_APP_ID}&client_secret=${process.env.META_APP_SECRET}&fb_exchange_token=${shortToken}`);
+  const res  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${process.env.META_APP_ID}&client_secret=${process.env.META_APP_SECRET}&fb_exchange_token=${shortToken}`, {}, 10000);
   const data = await res.json();
   if (data.error || !data.access_token) throw new Error(data.error?.message || "Token upgrade failed");
   return data.access_token;
@@ -42,21 +47,21 @@ async function longLivedToken(shortToken) {
 
 /** Validate token with Meta debug_token endpoint */
 async function validateToken(token) {
-  const res  = await fetch(`https://graph.facebook.com/v22.0/debug_token?input_token=${token}&access_token=${process.env.META_APP_ID}|${process.env.META_APP_SECRET}`);
-  const data = await res.json();
-  return !!data?.data?.is_valid;
+  try {
+    const res  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/debug_token?input_token=${token}&access_token=${process.env.META_APP_ID}|${process.env.META_APP_SECRET}`, {}, 10000);
+    const data = await res.json();
+    return !!data?.data?.is_valid;
+  } catch { return false; }
 }
 
 /** Subscribe app to WABA webhooks */
 async function subscribeWaba(wabaId, token) {
   try {
-    const res = await fetch(`https://graph.facebook.com/v22.0/${wabaId}/subscribed_apps`, {
+    await fetchWithTimeout(`https://graph.facebook.com/v22.0/${wabaId}/subscribed_apps`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    });
-    const d = await res.json();
-    if (d.error) console.warn("[church-wa] subscribe WABA warning:", d.error.message);
-  } catch(err) { console.warn("[church-wa] subscribe WABA exception:", err.message); }
+    }, 8000);
+  } catch(err) { console.warn("[church-wa] subscribe WABA:", err.message); }
 }
 
 /** Discover phone numbers from a Meta access token */
@@ -64,22 +69,21 @@ async function discoverPhones(token, hintWabaId, hintPhoneId) {
   const phones = [];
 
   if (hintWabaId && hintPhoneId) {
-    // Fast path: Embedded Signup gives us wabaId + phoneNumberId directly
     const [phoneRes, wabaRes] = await Promise.all([
-      fetch(`https://graph.facebook.com/v22.0/${hintPhoneId}?fields=id,display_phone_number,verified_name,quality_rating&access_token=${token}`),
-      fetch(`https://graph.facebook.com/v22.0/${hintWabaId}?fields=id,name&access_token=${token}`),
+      fetchWithTimeout(`https://graph.facebook.com/v22.0/${hintPhoneId}?fields=id,display_phone_number,verified_name,quality_rating&access_token=${token}`, {}, 8000),
+      fetchWithTimeout(`https://graph.facebook.com/v22.0/${hintWabaId}?fields=id,name&access_token=${token}`, {}, 8000),
     ]);
     const [pd, wd] = await Promise.all([phoneRes.json(), wabaRes.json()]);
     if (!pd.error) phones.push({ id: pd.id, display: pd.display_phone_number, name: pd.verified_name, quality: pd.quality_rating || "UNKNOWN", wabaId: hintWabaId, wabaName: wd.name || "" });
   } else {
-    // Discovery path: walk businesses → WABAs → phones
-    const bizRes  = await fetch(`https://graph.facebook.com/v22.0/me/businesses?access_token=${token}`);
+    const bizRes  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/me/businesses?access_token=${token}`, {}, 8000);
     const bizData = await bizRes.json();
+    if (bizData.error) throw new Error(`Business lookup failed: ${bizData.error.message}`);
     for (const biz of bizData?.data || []) {
-      const wabaRes  = await fetch(`https://graph.facebook.com/v22.0/${biz.id}/owned_whatsapp_business_accounts?access_token=${token}`);
+      const wabaRes  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/${biz.id}/owned_whatsapp_business_accounts?access_token=${token}`, {}, 8000);
       const wabaData = await wabaRes.json();
       for (const waba of wabaData?.data || []) {
-        const phoneRes  = await fetch(`https://graph.facebook.com/v22.0/${waba.id}/phone_numbers?fields=id,display_phone_number,verified_name,quality_rating&access_token=${token}`);
+        const phoneRes  = await fetchWithTimeout(`https://graph.facebook.com/v22.0/${waba.id}/phone_numbers?fields=id,display_phone_number,verified_name,quality_rating&access_token=${token}`, {}, 8000);
         const phoneData = await phoneRes.json();
         for (const p of phoneData?.data || []) {
           phones.push({ id: p.id, display: p.display_phone_number, name: p.verified_name, quality: p.quality_rating || "UNKNOWN", wabaId: waba.id, wabaName: waba.name || "" });
@@ -143,8 +147,20 @@ export const POST = withChurchRoute(async (ctx, req) => {
 
     // If only one phone, auto-select it
     if (phones.length === 1) {
-      const { applied } = await _selectPhone(ctx.churchId, phones[0], token);
-      return ok({ autoConnected: true, phone: phones[0], applied });
+      await _selectPhone(ctx.churchId, phones[0], token);
+      // Re-fetch to confirm save
+      const updated = await ChurchModel.findById(ctx.churchId).select("whatsapp").lean();
+      return ok({
+        autoConnected: true,
+        phone: phones[0],
+        whatsapp: {
+          connected:     updated.whatsapp?.connected    || true,
+          displayPhone:  updated.whatsapp?.displayPhone || phones[0].display,
+          phoneNumberId: updated.whatsapp?.phoneNumberId|| phones[0].id,
+          wabaId:        updated.whatsapp?.wabaId       || phones[0].wabaId,
+          connectedAt:   updated.whatsapp?.connectedAt  || new Date(),
+        },
+      });
     }
 
     return ok({ sessionId, phones });

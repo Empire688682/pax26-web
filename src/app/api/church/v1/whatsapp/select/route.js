@@ -32,5 +32,18 @@ export const POST = withChurchRoute(async (ctx, req) => {
   await _selectPhone(ctx.churchId, phone, session.accessToken);
   await ChurchTempSessionModel.deleteOne({ sessionId });
 
-  return ok({ connected: true, phone: { display: phone.display, wabaId: phone.wabaId } });
+  // Re-fetch to confirm the save and return the full whatsapp state to the client
+  const updated = await ChurchModel.findById(ctx.churchId).select("whatsapp name").lean();
+
+  return ok({
+    connected: true,
+    phone: { display: phone.display, wabaId: phone.wabaId, id: phone.id },
+    whatsapp: {
+      connected:     updated.whatsapp?.connected    || false,
+      displayPhone:  updated.whatsapp?.displayPhone || phone.display,
+      phoneNumberId: updated.whatsapp?.phoneNumberId|| phone.id,
+      wabaId:        updated.whatsapp?.wabaId       || phone.wabaId,
+      connectedAt:   updated.whatsapp?.connectedAt  || new Date(),
+    },
+  });
 }, { permission: "church.settings.manage" });

@@ -11,7 +11,10 @@ export const OPTIONS = () =>
   new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
 
 export const GET = withChurchRoute(async (ctx) => {
-  const church = ctx.church;
+  // Re-fetch from DB to get the latest state (not the cached ctx.church)
+  const { default: ChurchModel } = await import("@/server/church/tenancy/churchModel");
+  const church = await ChurchModel.findById(ctx.churchId).lean();
+
   return ok({
     church: {
       _id: church._id,
@@ -36,8 +39,16 @@ export const GET = withChurchRoute(async (ctx) => {
       serviceSchedules: church.serviceSchedules,
       modules: church.modules,
       customRoles: church.customRoles,
+      // WhatsApp connection status (safe fields only — token never exposed)
+      whatsapp: {
+        connected:    church.whatsapp?.connected    || false,
+        phoneNumberId:church.whatsapp?.phoneNumberId|| "",
+        displayPhone: church.whatsapp?.displayPhone || "",
+        wabaId:       church.whatsapp?.wabaId       || "",
+        connectedAt:  church.whatsapp?.connectedAt  || null,
+      },
       subscription: {
-        plan: church.subscription?.plan,
+        plan:      church.subscription?.plan,
         status: church.subscription?.status,
         expiresAt: church.subscription?.expiresAt,
         overrides: church.subscription?.overrides, // visible to owner for transparency
