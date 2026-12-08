@@ -17,7 +17,10 @@ const GRAPH_VERSION = "v19.0";
  * Send a WhatsApp message. Always returns { success, messageId?, error? } — never throws.
  */
 export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, imageUrl, caption, templateName, templateParams }) {
+  console.log("[church-wa] sendChurchWhatsApp called — to:", to, "phoneNumberId:", phoneNumberId, "tokenPresent:", !!token, "type:", templateName ? "template" : imageUrl ? "image" : "text");
+
   if (!token || !phoneNumberId || !to) {
+    console.error("[church-wa] ABORTED — missing credentials. token:", !!token, "phoneNumberId:", !!phoneNumberId, "to:", !!to);
     return { success: false, error: "Missing credentials (token, phoneNumberId, or recipient)." };
   }
 
@@ -45,15 +48,19 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
   }
 
   try {
+    const url = `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`;
+    console.log("[church-wa] POST", url, "payload:", JSON.stringify(payload));
     const response = await axios.post(
-      `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`,
+      url,
       payload,
       { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, timeout: 10000 },
     );
     const messageId = response.data?.messages?.[0]?.id;
+    console.log("[church-wa] send SUCCESS — to:", to, "messageId:", messageId, "responseData:", JSON.stringify(response.data));
     return { success: true, messageId };
   } catch (err) {
-    console.error("[church-wa] send failed:", err.response?.data || err.message);
+    const errData = err.response?.data || err.message;
+    console.error("[church-wa] send FAILED — to:", to, "status:", err.response?.status, "error:", JSON.stringify(errData));
     return { success: false, error: err.response?.data?.error?.message || err.message };
   }
 }
