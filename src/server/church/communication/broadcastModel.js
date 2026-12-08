@@ -39,6 +39,15 @@ const BroadcastSchema = new mongoose.Schema(
     body: { type: String, maxlength: 4096 },
     // Meta-approved template name to use instead of free text (required for cold outreach)
     metaTemplateName: { type: String, default: "" },
+    // Which components of the template contain {{1}} — drives how we build the API payload.
+    // "body" = only body has {{1}}, "header_and_body" = both header and body have {{1}}, "none" = no variables (e.g. hello_world)
+    metaTemplateComponents: {
+      type: String,
+      enum: ["none", "body", "header_and_body"],
+      default: "body",
+    },
+    // Value for the header {{1}} variable (only used when metaTemplateComponents = "header_and_body")
+    templateHeader: { type: String, default: "", maxlength: 60 },
     // Segment: snapshot of members at scheduling time
     segment: {
       filter: { type: mongoose.Schema.Types.Mixed, default: {} },

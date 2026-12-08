@@ -16,7 +16,7 @@ const GRAPH_VERSION = "v19.0";
 /**
  * Send a WhatsApp message. Always returns { success, messageId?, error? } — never throws.
  */
-export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, imageUrl, caption, templateName, templateParams }) {
+export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, imageUrl, caption, templateName, templateParams, templateComponents, templateHeader }) {
   console.log("[church-wa] sendChurchWhatsApp called — to:", to, "phoneNumberId:", phoneNumberId, "tokenPresent:", !!token, "type:", templateName ? "template" : imageUrl ? "image" : "text");
 
   if (!token || !phoneNumberId || !to) {
@@ -29,22 +29,26 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
   if (templateName) {
     // APPROVED Meta template (required for out-of-session/marketing).
     // hello_world is registered under en_US; custom templates use en.
-    // hello_world has no variables — never send components for it.
     const langCode = templateName === "hello_world" ? "en_US" : "en";
-    const hasParams = templateParams?.length && templateName !== "hello_world";
 
-    // Build components: if the template has a header variable AND a body variable,
-    // we need to send both component blocks. The pax26 template has {{1}} in both
-    // header and body, so we pass the same value for both.
+    // Build components array based on which parts of the template have {{1}}.
+    // templateComponents: "none" | "body" | "header_and_body"
     let components;
-    if (hasParams) {
-      const param = { type: "text", text: String(templateParams[0]) };
-      components = [
-        { type: "header", parameters: [param] },
-        { type: "body",   parameters: [param] },
-      ];
+    if (templateParams?.length && templateComponents !== "none") {
+      const bodyParam  = { type: "text", text: String(templateParams[0]) };
+      const headerParam = { type: "text", text: String(templateHeader || templateParams[0]) };
+      if (templateComponents === "header_and_body") {
+        components = [
+          { type: "header", parameters: [headerParam] },
+          { type: "body",   parameters: [bodyParam] },
+        ];
+      } else {
+        // body only
+        components = [{ type: "body", parameters: [bodyParam] }];
+      }
     }
 
+    console.log("[church-wa] template components mode:", templateComponents, "params:", templateParams);
     payload = {
       messaging_product: "whatsapp",
       to,
