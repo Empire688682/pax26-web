@@ -19,7 +19,7 @@ const ChurchMessageSchema = new mongoose.Schema({
   text:        { type: String, default: "" },
   mediaUrl:    { type: String, default: "" },
   caption:     { type: String, default: "" },
-  waMessageId: { type: String, default: "", index: true },
+  waMessageId: { type: String, default: "" },
   status:      { type: String, enum: ["sent","delivered","read","failed","received"], default: "received" },
   isRead:      { type: Boolean, default: false },  // staff has seen this message
   sentAt:      { type: Date, default: Date.now },
