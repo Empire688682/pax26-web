@@ -216,21 +216,23 @@ export default function BroadcastsPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Message *</label>
-                <textarea required={!form.metaTemplateName} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className={inp} rows={5} placeholder="Announcement text… (not needed if using a template)" />
+                <textarea required={!form.metaTemplateName} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className={inp} rows={5} placeholder="Announcement text… (sent as {{1}} inside your template)" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Meta template name
-                  <span className="ml-1 font-normal text-gray-400">(recommended — bypasses 24h session limit)</span>
+                  <span className="ml-1 font-normal text-gray-400">(required for contacts outside 24h window)</span>
                 </label>
                 <input
                   value={form.metaTemplateName}
                   onChange={(e) => setForm({ ...form, metaTemplateName: e.target.value.toLowerCase().replace(/\s+/g, "_") })}
                   className={inp}
-                  placeholder="e.g. pax26  or  hello_world"
+                  placeholder="e.g. church_broadcast  or  hello_world"
                 />
                 {form.metaTemplateName && (
-                  <p className="mt-1 text-xs text-indigo-600">Template will be used instead of the message body above.</p>
+                  <p className="mt-1 text-xs text-indigo-600">
+                    Your message above will be sent as the <code className="bg-indigo-50 px-1 rounded">{"{{1}}"}</code> variable inside this template.
+                  </p>
                 )}
               </div>
               <div>

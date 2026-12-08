@@ -145,7 +145,11 @@ export async function executeBroadcast(churchId, broadcastId) {
       phoneNumberId,
       to: r.phone,
       ...(useTemplate
-        ? { templateName: bc.metaTemplateName }
+        ? {
+            templateName: bc.metaTemplateName,
+            // Pass the broadcast body as {{1}} if the template uses a variable
+            templateParams: bc.body ? [bc.body] : [],
+          }
         : { text: bc.body }),
     });
     console.log("[broadcast] send result for", r.phone, "—", JSON.stringify(result));
