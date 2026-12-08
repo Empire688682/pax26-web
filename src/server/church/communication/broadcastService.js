@@ -147,7 +147,8 @@ export async function executeBroadcast(churchId, broadcastId) {
       ...(useTemplate
         ? {
             templateName: bc.metaTemplateName,
-            // Pass the broadcast body as {{1}} if the template uses a variable
+            // pax26 template has {{1}} in both header and body — pass the broadcast body for both.
+            // hello_world has no variables — pass empty array so no components are sent.
             templateParams: bc.body ? [bc.body] : [],
           }
         : { text: bc.body }),

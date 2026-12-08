@@ -32,6 +32,19 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
     // hello_world has no variables — never send components for it.
     const langCode = templateName === "hello_world" ? "en_US" : "en";
     const hasParams = templateParams?.length && templateName !== "hello_world";
+
+    // Build components: if the template has a header variable AND a body variable,
+    // we need to send both component blocks. The pax26 template has {{1}} in both
+    // header and body, so we pass the same value for both.
+    let components;
+    if (hasParams) {
+      const param = { type: "text", text: String(templateParams[0]) };
+      components = [
+        { type: "header", parameters: [param] },
+        { type: "body",   parameters: [param] },
+      ];
+    }
+
     payload = {
       messaging_product: "whatsapp",
       to,
@@ -39,9 +52,7 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
       template: {
         name: templateName,
         language: { code: langCode },
-        ...(hasParams && {
-          components: [{ type: "body", parameters: templateParams.map((p) => ({ type: "text", text: String(p) })) }],
-        }),
+        ...(components && { components }),
       },
     };
   } else if (imageUrl) {
