@@ -141,10 +141,19 @@ async function resolveSegment(churchId, filter = {}) {
   const query = {
     churchId,
     "consent.whatsapp": true,
-    phone: { $ne: "" },
+    phone: { $exists: true, $ne: "" },
     status: { $nin: ["archived"] },
-    ...filter,
   };
+
+  // Only apply status filter when it's a non-empty string — empty means "all non-archived"
+  if (filter.status) {
+    query.status = filter.status;
+  }
+
+  // Spread any other filter fields (e.g. campusId) but never let them override the safety fields
+  const { status: _ignored, ...rest } = filter;
+  Object.assign(query, rest);
+
   const items = await MemberModel.find(query).select("_id fullName phone").lean();
   return { items, total: items.length };
 }

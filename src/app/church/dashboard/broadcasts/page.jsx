@@ -23,12 +23,14 @@ export default function BroadcastsPage() {
   const create = async (e) => {
     e.preventDefault(); setBusy(true); setErr("");
     try {
+      // Build segment filter — omit status key entirely for "all non-archived"
+      const segment = form.segmentStatus ? { status: form.segmentStatus } : {};
       await churchApi("/broadcasts", {
         method: "POST",
         body: {
           title: form.title,
           body: form.body,
-          segment: { status: form.segmentStatus },
+          segment,
           submit: form.submit,
         },
       });
@@ -118,6 +120,7 @@ export default function BroadcastsPage() {
                 <select value={form.segmentStatus} onChange={(e) => setForm({ ...form, segmentStatus: e.target.value })} className={inp}>
                   <option value="active">Active members</option>
                   <option value="new">New members</option>
+                  <option value="visitor">Visitors</option>
                   <option value="">All non-archived members</option>
                 </select>
               </div>
