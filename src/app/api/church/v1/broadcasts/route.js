@@ -9,7 +9,7 @@ import { z } from "zod";
 import { fail, ok, created } from "@/server/church/shared/responses";
 import { withChurchRoute } from "@/server/church/shared/middleware";
 import { can } from "@/server/church/shared/rbac";
-import { createBroadcast, submitBroadcast, listBroadcasts } from "@/server/church/communication/broadcastService";
+import { createBroadcast, submitBroadcast, listBroadcasts, executeBroadcast } from "@/server/church/communication/broadcastService";
 
 export const OPTIONS = () =>
   new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
@@ -45,6 +45,17 @@ export const POST = withChurchRoute(async (ctx, req) => {
       // If the drafter also holds approve permission, they may self-approve
       const selfApprove = can(ctx, "broadcasts.approve");
       const submitted = await submitBroadcast(ctx, broadcast._id, selfApprove);
+
+      // Self-approved → send immediately (same as clicking "Approve & send")
+      if (selfApprove) {
+        console.log("[broadcasts POST] self-approved, executing immediately — id:", String(submitted._id));
+        const result = await executeBroadcast(ctx.churchId, submitted._id);
+        console.log("[broadcasts POST] execute result:", JSON.stringify(result));
+        const { BroadcastModel } = await import("@/server/church/communication/broadcastModel");
+        const final = await BroadcastModel.findById(submitted._id).lean();
+        return created({ broadcast: final, ...result });
+      }
+
       return created({ broadcast: submitted });
     }
     return created({ broadcast });
