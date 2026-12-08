@@ -4,6 +4,7 @@ import AIMessageModel from "@/app/ults/models/AIMessageModel";
 import { handleIncomingWhatsApp } from "@/app/lib/aiService/handleIncomingWhatsapp";
 import { handleChurchIncomingWhatsApp } from "@/server/church/communication/churchWhatsappHandler";
 import ChurchModel from "@/server/church/tenancy/churchModel";
+import { BroadcastRecipientModel, BroadcastModel } from "@/server/church/communication/broadcastModel";
 
 export const maxDuration = 60; // Allow up to 60s for background execution on Vercel Pro/serverless
 
@@ -36,16 +37,38 @@ export async function POST(req) {
         // We only update the status field — the AI / inbound flow is untouched.
         if (value?.statuses?.length) {
             const statusEvent = value.statuses[0];
-            const { id: wamid, status } = statusEvent;
+            const { id: wamid, status, errors } = statusEvent;
+            const errorReason = errors?.[0]?.message || errors?.[0]?.title || "";
 
             // Only track statuses we care about for the inbox UI
             const trackable = ["sent", "delivered", "read", "failed"];
             if (wamid && trackable.includes(status)) {
+                // Update seller/AI message model
                 await AIMessageModel.updateOne(
                     { messageId: wamid },
                     { $set: { status } }
                 );
-                console.log(`📬 Message ${wamid} → ${status}`);
+
+                // Update church broadcast recipient if this wamid belongs to one
+                const recipientUpdate = { $set: { status } };
+                if (errorReason) recipientUpdate.$set.lastError = errorReason;
+
+                const updated = await BroadcastRecipientModel.findOneAndUpdate(
+                    { waMessageId: wamid },
+                    recipientUpdate,
+                    { new: true }
+                );
+
+                // If a broadcast recipient flipped to failed, fix the broadcast stats
+                if (updated && status === "failed") {
+                    console.log(`[broadcast-webhook] recipient failed — broadcastId: ${updated.broadcastId}, phone: ${updated.phone}, reason: ${errorReason || "unknown"}`);
+                    await BroadcastModel.updateOne(
+                        { _id: updated.broadcastId },
+                        { $inc: { "stats.sent": -1, "stats.failed": 1 } }
+                    );
+                }
+
+                console.log(`📬 Message ${wamid} → ${status}${errorReason ? ` (${errorReason})` : ""}`);
             }
 
             return NextResponse.json({ ok: true, event: "status_update" });
