@@ -27,17 +27,21 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
   // ── Build payload based on message type ──────────────────
   let payload;
   if (templateName) {
-    // APPROVED Meta template (required for out-of-session/marketing)
+    // APPROVED Meta template (required for out-of-session/marketing).
+    // hello_world is registered under en_US; custom templates use en.
+    // hello_world has no variables — never send components for it.
+    const langCode = templateName === "hello_world" ? "en_US" : "en";
+    const hasParams = templateParams?.length && templateName !== "hello_world";
     payload = {
       messaging_product: "whatsapp",
       to,
       type: "template",
       template: {
         name: templateName,
-        language: { code: "en" },
-        components: templateParams?.length
-          ? [{ type: "body", parameters: templateParams.map((p) => ({ type: "text", text: String(p) })) }]
-          : undefined,
+        language: { code: langCode },
+        ...(hasParams && {
+          components: [{ type: "body", parameters: templateParams.map((p) => ({ type: "text", text: String(p) })) }],
+        }),
       },
     };
   } else if (imageUrl) {
