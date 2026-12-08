@@ -25,7 +25,7 @@ export default function BroadcastsPage() {
   const [data, setData]           = useState([]);
   const [loading, setLoading]     = useState(false);
   const [showNew, setShowNew]     = useState(false);
-  const [form, setForm]           = useState({ title: "", body: "", segmentStatus: "active", submit: false });
+  const [form, setForm] = useState({ title: "", body: "", metaTemplateName: "", segmentStatus: "active", submit: false });
   const [err, setErr]             = useState("");
   const [busy, setBusy]           = useState(false);
   const [flash, setFlash]         = useState("");
@@ -61,10 +61,10 @@ export default function BroadcastsPage() {
       const segment = form.segmentStatus ? { status: form.segmentStatus } : {};
       await churchApi("/broadcasts", {
         method: "POST",
-        body: { title: form.title, body: form.body, segment, submit: form.submit },
+        body: { title: form.title, body: form.body, metaTemplateName: form.metaTemplateName || undefined, segment, submit: form.submit },
       });
       setShowNew(false);
-      setForm({ title: "", body: "", segmentStatus: "active", submit: false });
+      setForm({ title: "", body: "", metaTemplateName: "", segmentStatus: "active", submit: false });
       setFlash(form.submit ? "Broadcast created and submitted" : "Draft saved");
       setTimeout(() => setFlash(""), 4000);
       load();
@@ -116,6 +116,7 @@ export default function BroadcastsPage() {
                     <div className="font-semibold text-gray-900">{b.title}</div>
                     <div className="text-xs text-gray-400 mt-0.5">
                       {b.channel.toUpperCase()} · {b.segment?.recipientCount ?? 0} recipients · created {fmtDateTime(b.createdAt)}
+                      {b.metaTemplateName && <span className="ml-2 px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded font-medium">template: {b.metaTemplateName}</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -215,7 +216,22 @@ export default function BroadcastsPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Message *</label>
-                <textarea required value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className={inp} rows={5} placeholder="Announcement text…" />
+                <textarea required={!form.metaTemplateName} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className={inp} rows={5} placeholder="Announcement text… (not needed if using a template)" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  Meta template name
+                  <span className="ml-1 font-normal text-gray-400">(recommended — bypasses 24h session limit)</span>
+                </label>
+                <input
+                  value={form.metaTemplateName}
+                  onChange={(e) => setForm({ ...form, metaTemplateName: e.target.value.toLowerCase().replace(/\s+/g, "_") })}
+                  className={inp}
+                  placeholder="e.g. pax26  or  hello_world"
+                />
+                {form.metaTemplateName && (
+                  <p className="mt-1 text-xs text-indigo-600">Template will be used instead of the message body above.</p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Send to</label>

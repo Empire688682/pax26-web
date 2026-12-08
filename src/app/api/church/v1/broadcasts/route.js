@@ -26,12 +26,16 @@ export const GET = withChurchRoute(async (ctx, req) => {
 
 const CreateSchema = z.object({
   title: z.string().min(3).max(200),
-  body: z.string().min(1).max(4096),
+  body: z.string().max(4096).optional().default(""),
   channel: z.enum(["whatsapp", "sms", "email"]).default("whatsapp"),
   templateId: z.string().optional(),
-  segment: z.record(z.any()).optional(), // { status: "active" } etc.
+  metaTemplateName: z.string().max(60).optional(),  // exact Meta template name e.g. "pax26" or "hello_world"
+  segment: z.record(z.any()).optional(),
   scheduledAt: z.string().datetime().optional(),
   submit: z.boolean().optional(),
+}).refine((d) => d.metaTemplateName || (d.body && d.body.length > 0), {
+  message: "Either a Meta template name or a message body is required.",
+  path: ["body"],
 });
 
 export const POST = withChurchRoute(async (ctx, req) => {

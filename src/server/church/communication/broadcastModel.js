@@ -37,6 +37,8 @@ const BroadcastSchema = new mongoose.Schema(
     templateId: { type: ObjectId, ref: "ChurchMessageTemplate", default: null },
     // Free text body used for session messages (24h window) or draft review
     body: { type: String, maxlength: 4096 },
+    // Meta-approved template name to use instead of free text (required for cold outreach)
+    metaTemplateName: { type: String, default: "" },
     // Segment: snapshot of members at scheduling time
     segment: {
       filter: { type: mongoose.Schema.Types.Mixed, default: {} },

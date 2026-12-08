@@ -17,12 +17,13 @@ import { sendChurchWhatsApp } from "./whatsappAdapter";
 
 /** Create broadcast draft. */
 export async function createBroadcast(ctx, data) {
-  console.log("[broadcast] createBroadcast — churchId:", String(ctx.churchId), "segment filter:", JSON.stringify(data.segment || {}));
+  console.log("[broadcast] createBroadcast — churchId:", String(ctx.churchId), "segment filter:", JSON.stringify(data.segment || {}), "metaTemplateName:", data.metaTemplateName || "none");
   const broadcast = await BroadcastModel.create({
     churchId: ctx.churchId,
     title: data.title,
     channel: data.channel || "whatsapp",
     templateId: data.templateId || null,
+    metaTemplateName: data.metaTemplateName || "",
     body: data.body || "",
     segment: { filter: data.segment || {} },
     submittedBy: ctx.staffId,
@@ -135,8 +136,18 @@ export async function executeBroadcast(churchId, broadcastId) {
     }
 
     // ── Send ──────────────────────────────────────────────
-    console.log("[broadcast] sending WhatsApp to:", r.phone, "phoneNumberId:", phoneNumberId);
-    const result = await sendChurchWhatsApp({ token, phoneNumberId, to: r.phone, text: bc.body });
+    // Use Meta-approved template for cold outreach; fall back to free text
+    // only if the recipient is within the 24h session window.
+    const useTemplate = !!bc.metaTemplateName;
+    console.log("[broadcast] sending WhatsApp to:", r.phone, "— mode:", useTemplate ? `template(${bc.metaTemplateName})` : "free-text");
+    const result = await sendChurchWhatsApp({
+      token,
+      phoneNumberId,
+      to: r.phone,
+      ...(useTemplate
+        ? { templateName: bc.metaTemplateName }
+        : { text: bc.body }),
+    });
     console.log("[broadcast] send result for", r.phone, "—", JSON.stringify(result));
 
     await BroadcastRecipientModel.create({
