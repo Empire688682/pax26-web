@@ -258,9 +258,31 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     isUserAuthenticated();
 
+    // ── Immediate session check on tab focus ───────────────────
+    // Catches the case where someone logs in on another device while
+    // this tab is in the background. As soon as the user switches back,
+    // we ping the server and log them out if the session is invalid.
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const storedData = localStorage.getItem("userData");
+      if (!storedData) return;
+      const parsedData = JSON.parse(storedData);
+      if (parsedData.isStaff) return;
+      try {
+        await axios.get("/api/user/profile");
+      } catch (err) {
+        if (err?.response?.status === 401 || err?.response?.status === 403) {
+          localStorage.clear();
+          logoutUser();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     // Re-check session expiry every 60 seconds so users with
-    // long-open tabs get forcefully logged out after 24 hours
-    const intervalId = setInterval(() => {
+    // long-open tabs get forcefully logged out after 24 hours,
+    // AND get kicked out immediately if they log in on another device.
+    const intervalId = setInterval(async () => {
       if (typeof window !== "undefined") {
         const storedData = localStorage.getItem("userData");
         if (storedData) {
@@ -272,12 +294,31 @@ export const AppProvider = ({ children }) => {
             clearInterval(intervalId);
             localStorage.clear();
             logoutUser();
+            return;
+          }
+
+          // ── Single-device check ──────────────────────────────
+          // If the server rejects our cookie with 401, another device
+          // has logged in and rotated the authTimestamp. Log out.
+          if (!parsedData.isStaff) {
+            try {
+              await axios.get("/api/user/profile");
+            } catch (err) {
+              if (err?.response?.status === 401 || err?.response?.status === 403) {
+                clearInterval(intervalId);
+                localStorage.clear();
+                logoutUser();
+              }
+            }
           }
         }
       }
     }, 60 * 1000);
 
-    return () => clearInterval(intervalId);
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const verifyUserRedirect = async () => {
