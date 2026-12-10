@@ -180,7 +180,7 @@ const registerUser = async (req) => {
 
     const userId = newUser._id;
     const finalUserData = (await buildFullUserProfile(userId)) || newUser.toObject();
-    const token = jwt.sign({ userId }, process.env.SECRET_KEY, {
+    const token = jwt.sign({ userId, authTimestamp }, process.env.SECRET_KEY, {
       expiresIn: isMobile ? "365d" : "1d",
     });
 

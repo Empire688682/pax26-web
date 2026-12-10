@@ -120,9 +120,14 @@ export async function POST(req) {
 // Prepare safe user object and timestamp for user maxage
     const userObj = (await buildFullUserProfile(existUser._id)) || existUser.toObject();
 
+    // Rotate authTimestamp — this invalidates all previously issued tokens
+    // so any other device already logged in gets kicked out on their next request
+    const authTimestamp = Date.now();
+    await UserModel.findByIdAndUpdate(existUser._id, { authTimestamp });
+
     // JWT — mobile app sessions last 1 year (365d), web cookie sessions last 1 day
     const token = jwt.sign(
-      { userId: existUser._id },
+      { userId: existUser._id, authTimestamp },
       process.env.SECRET_KEY,
       { expiresIn: isMobile ? "365d" : "1d" }
     );

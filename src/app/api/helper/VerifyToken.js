@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
+import UserModel from "@/app/ults/models/UserModel";
+import { connectDb } from "@/app/ults/db/ConnectDb";
 
-export const verifyToken = (req) => {
+export const verifyToken = async (req) => {
     try {
       // Check cookie first (web sessions)
       const cookieToken = req.cookies.get("UserToken")?.value || "";
@@ -17,8 +19,27 @@ export const verifyToken = (req) => {
         return null;
       }
 
-      const decodedId = jwt.verify(token, process.env.SECRET_KEY);
-      return decodedId.userId;
+      const decoded = jwt.verify(token, process.env.SECRET_KEY);
+      const userId = decoded.userId;
+
+      // ── Single-device enforcement ──────────────────────────────
+      // If the token carries an authTimestamp, verify it matches the DB.
+      // A newer login on another device will have rotated the DB timestamp,
+      // making this token invalid.
+      if (decoded.authTimestamp) {
+        await connectDb();
+        const user = await UserModel.findById(userId).select("authTimestamp").lean();
+        if (!user) return null;
+        // Allow a 1-second tolerance for clock skew
+        const dbTs = new Date(user.authTimestamp).getTime();
+        const tokenTs = Number(decoded.authTimestamp);
+        if (Math.abs(dbTs - tokenTs) > 1000) {
+          // Another device has logged in — this session is invalidated
+          return null;
+        }
+      }
+
+      return userId;
 
     } catch (error) {
         if (error instanceof jwt.TokenExpiredError) {
@@ -37,7 +58,7 @@ export const verifyToken = (req) => {
  *
  * Use this in routes that staff members can also access (inbox, orders, contacts).
  */
-export const verifyAnyToken = (req) => {
+export const verifyAnyToken = async (req) => {
     try {
       const cookieToken = req.cookies.get("UserToken")?.value || "";
       const authHeader  = req.headers.get("authorization") || "";
@@ -49,13 +70,24 @@ export const verifyAnyToken = (req) => {
       const decoded = jwt.verify(token, process.env.SECRET_KEY);
 
       if (decoded.isStaff && decoded.staffId) {
+        // Staff tokens don't go through single-device enforcement
         return {
-          userId:  decoded.ownerId,   // owner's userId — used to query owner's data
+          userId:  decoded.ownerId,
           isStaff: true,
           staffId: decoded.staffId,
           ownerId: decoded.ownerId,
           role:    decoded.role || "agent",
         };
+      }
+
+      // ── Single-device enforcement for owner tokens ─────────────
+      if (decoded.authTimestamp) {
+        await connectDb();
+        const user = await UserModel.findById(decoded.userId).select("authTimestamp").lean();
+        if (!user) return null;
+        const dbTs    = new Date(user.authTimestamp).getTime();
+        const tokenTs = Number(decoded.authTimestamp);
+        if (Math.abs(dbTs - tokenTs) > 1000) return null;
       }
 
       return { userId: decoded.userId, isStaff: false, staffId: null, ownerId: null };
