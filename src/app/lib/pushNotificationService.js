@@ -56,7 +56,11 @@ export async function sendMobilePush(userId, { type, title, body, data = {} }) {
       data:      { type, ...data },
       badge:     1,
       priority:  'high',
-      channelId: type === 'new_lead' ? 'messages' : 'orders', // matches Android notification channels in AppContext.tsx
+      // iOS: 'timeSensitive' interruption level cuts through Focus modes (like WhatsApp)
+      // Android: channelId controls importance — MAX for orders, HIGH for messages
+      channelId: type === 'new_lead' ? 'messages' : 'orders',
+      interruptionLevel: type === 'new_lead' ? 'active' : 'timeSensitive',
+      relevanceScore: 1,
     };
 
     const res = await fetch(EXPO_PUSH_URL, {

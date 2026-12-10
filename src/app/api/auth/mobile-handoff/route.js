@@ -34,6 +34,8 @@ const ALLOWED_PATHS = [
   '/dashboard/referral',
   '/dashboard/my-store',
   '/dashboard/prevent-ban',
+  '/fund-wallet',
+  '/transactions',
 ];
 
 function isSafePath(path) {
@@ -58,13 +60,15 @@ export async function GET(req) {
     // Verify JWT
     try {
       jwt.verify(token, process.env.SECRET_KEY);
-    } catch {
+    } catch (jwtErr) {
       // Token invalid or expired — send to login
+      console.error("[mobile-handoff] JWT verify failed:", jwtErr?.message, "token prefix:", token?.slice(0, 20));
       return NextResponse.redirect(new URL('/login', req.url));
     }
 
     // Validate redirect destination (prevent open redirect)
     const safePath = isSafePath(redirect) ? redirect : '/dashboard';
+    console.log("[mobile-handoff] redirect:", redirect, "→ safePath:", safePath);
     const destination = new URL(safePath, req.url);
 
     // Set cookie and redirect
