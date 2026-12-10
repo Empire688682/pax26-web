@@ -16,7 +16,7 @@ const GRAPH_VERSION = "v19.0";
 /**
  * Send a WhatsApp message. Always returns { success, messageId?, error? } — never throws.
  */
-export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, imageUrl, caption, templateName, templateParams, templateComponents, templateHeader }) {
+export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, imageUrl, caption, templateName, templateParams }) {
   console.log("[church-wa] sendChurchWhatsApp called — to:", to, "phoneNumberId:", phoneNumberId, "tokenPresent:", !!token, "type:", templateName ? "template" : imageUrl ? "image" : "text");
 
   if (!token || !phoneNumberId || !to) {
@@ -29,26 +29,9 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
   if (templateName) {
     // APPROVED Meta template (required for out-of-session/marketing).
     // hello_world is registered under en_US; custom templates use en.
+    // hello_world has no variables — never send components for it.
     const langCode = templateName === "hello_world" ? "en_US" : "en";
-
-    // Build components array based on which parts of the template have {{1}}.
-    // templateComponents: "none" | "body" | "header_and_body"
-    let components;
-    if (templateParams?.length && templateComponents !== "none") {
-      const bodyParam  = { type: "text", text: String(templateParams[0]) };
-      const headerParam = { type: "text", text: String(templateHeader || templateParams[0]) };
-      if (templateComponents === "header_and_body") {
-        components = [
-          { type: "header", parameters: [headerParam] },
-          { type: "body",   parameters: [bodyParam] },
-        ];
-      } else {
-        // body only
-        components = [{ type: "body", parameters: [bodyParam] }];
-      }
-    }
-
-    console.log("[church-wa] template components mode:", templateComponents, "params:", templateParams);
+    const hasParams = templateParams?.length && templateName !== "hello_world";
     payload = {
       messaging_product: "whatsapp",
       to,
@@ -56,7 +39,9 @@ export async function sendChurchWhatsApp({ token, phoneNumberId, to, text, image
       template: {
         name: templateName,
         language: { code: langCode },
-        ...(components && { components }),
+        ...(hasParams && {
+          components: [{ type: "body", parameters: templateParams.map((p) => ({ type: "text", text: String(p) })) }],
+        }),
       },
     };
   } else if (imageUrl) {

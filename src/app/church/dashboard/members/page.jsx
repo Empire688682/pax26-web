@@ -77,7 +77,7 @@ export default function MembersPage() {
           value={q}
           onChange={(e) => { setQ(e.target.value); setPage(1); }}
           placeholder="Search name, phone, email…"
-          className="px-3 py-2 rounded-lg border border-gray-300 text-sm w-64 outline-none"
+          className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none"
         />
         <select
           value={status}
@@ -99,42 +99,66 @@ export default function MembersPage() {
           <span className="w-4 h-4 border-2 border-gray-200 border-t-indigo-500 rounded-full animate-spin"/>
           Loading members…
         </div>
-      ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-gray-50">
-              <tr>
-                {["Name", "Phone", "Email", "Status", "Joined", "WhatsApp"].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-gray-600 font-medium text-xs uppercase tracking-wide">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {data.map((m) => (
-                <tr key={m._id} className="hover:bg-gray-50 transition">
-                  <td className="px-4 py-3 font-medium text-gray-900">{m.fullName}</td>
-                  <td className="px-4 py-3 text-gray-600">{m.phone || "—"}</td>
-                  <td className="px-4 py-3 text-gray-600 max-w-[180px] truncate">{m.email || "—"}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(m.status)}`}>{m.status}</span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtDate(m.joinedAt)}</td>
-                  <td className="px-4 py-3 text-gray-500">{m.consent?.whatsapp ? "✓" : "—"}</td>
-                </tr>
-              ))}
-              {!data.length && !loading && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-gray-400">
-                    {loadErr ? "Could not load members." : "No members found."}
-                    {!loadErr && !q && !status && (
-                      <div className="text-xs mt-1">Add your first member using the button above.</div>
-                    )}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      ) : data.length === 0 ? (
+        <div className="bg-white rounded-xl shadow-sm p-10 text-center text-gray-400 text-sm">
+          {loadErr ? "Could not load members." : "No members found."}
+          {!loadErr && !q && !status && (
+            <div className="text-xs mt-1">Add your first member using the button above.</div>
+          )}
         </div>
+      ) : (
+        <>
+          {/* ── Desktop table (md+) ── */}
+          <div className="hidden md:block bg-white rounded-xl shadow-sm overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-gray-50">
+                <tr>
+                  {["Name", "Phone", "Email", "Status", "Joined", "WhatsApp"].map((h) => (
+                    <th key={h} className="px-4 py-3 text-left text-gray-600 font-medium text-xs uppercase tracking-wide">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {data.map((m) => (
+                  <tr key={m._id} className="hover:bg-gray-50 transition">
+                    <td className="px-4 py-3 font-medium text-gray-900">{m.fullName}</td>
+                    <td className="px-4 py-3 text-gray-600">{m.phone || "—"}</td>
+                    <td className="px-4 py-3 text-gray-600 max-w-[180px] truncate">{m.email || "—"}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(m.status)}`}>{m.status}</span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtDate(m.joinedAt)}</td>
+                    <td className="px-4 py-3 text-gray-500">{m.consent?.whatsapp ? "✓" : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* ── Mobile cards (< md) ── */}
+          <div className="md:hidden space-y-3">
+            {data.map((m) => (
+              <div key={m._id} className="bg-white rounded-xl shadow-sm p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-gray-900 text-sm leading-tight">{m.fullName}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${statusColor(m.status)}`}>{m.status}</span>
+                </div>
+                {m.phone && (
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <span className="text-gray-400">📞</span> {m.phone}
+                    {m.consent?.whatsapp && <span className="text-green-500 font-medium">· WhatsApp ✓</span>}
+                  </div>
+                )}
+                {m.email && (
+                  <div className="flex items-center gap-2 text-xs text-gray-500 truncate">
+                    <span className="text-gray-400">✉</span> {m.email}
+                  </div>
+                )}
+                <div className="text-xs text-gray-400">Joined {fmtDate(m.joinedAt)}</div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {/* Add member modal */}

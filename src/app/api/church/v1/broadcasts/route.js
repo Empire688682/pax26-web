@@ -29,9 +29,7 @@ const CreateSchema = z.object({
   body: z.string().max(4096).optional().default(""),
   channel: z.enum(["whatsapp", "sms", "email"]).default("whatsapp"),
   templateId: z.string().optional(),
-  metaTemplateName: z.string().max(60).optional(),
-  metaTemplateComponents: z.enum(["none", "body", "header_and_body"]).optional().default("body"),
-  templateHeader: z.string().max(60).optional(),
+  metaTemplateName: z.string().max(60).optional(),  // exact Meta template name e.g. "pax26" or "hello_world"
   segment: z.record(z.any()).optional(),
   scheduledAt: z.string().datetime().optional(),
   submit: z.boolean().optional(),

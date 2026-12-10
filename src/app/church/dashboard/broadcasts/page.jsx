@@ -25,7 +25,7 @@ export default function BroadcastsPage() {
   const [data, setData]           = useState([]);
   const [loading, setLoading]     = useState(false);
   const [showNew, setShowNew]     = useState(false);
-  const [form, setForm] = useState({ title: "", body: "", templateHeader: "", metaTemplateName: "", metaTemplateComponents: "body", segmentStatus: "active", submit: false });
+  const [form, setForm] = useState({ title: "", body: "", metaTemplateName: "", segmentStatus: "active", submit: false });
   const [err, setErr]             = useState("");
   const [busy, setBusy]           = useState(false);
   const [flash, setFlash]         = useState("");
@@ -61,18 +61,10 @@ export default function BroadcastsPage() {
       const segment = form.segmentStatus ? { status: form.segmentStatus } : {};
       await churchApi("/broadcasts", {
         method: "POST",
-        body: {
-          title: form.title,
-          body: form.body,
-          metaTemplateName: form.metaTemplateName || undefined,
-          metaTemplateComponents: form.metaTemplateComponents,
-          templateHeader: form.templateHeader || undefined,
-          segment,
-          submit: form.submit,
-        },
+        body: { title: form.title, body: form.body, metaTemplateName: form.metaTemplateName || undefined, segment, submit: form.submit },
       });
       setShowNew(false);
-      setForm({ title: "", body: "", templateHeader: "", metaTemplateName: "", metaTemplateComponents: "body", segmentStatus: "active", submit: false });
+      setForm({ title: "", body: "", metaTemplateName: "", segmentStatus: "active", submit: false });
       setFlash(form.submit ? "Broadcast created and submitted" : "Draft saved");
       setTimeout(() => setFlash(""), 4000);
       load();
@@ -238,37 +230,9 @@ export default function BroadcastsPage() {
                   placeholder="e.g. church_broadcast  or  hello_world"
                 />
                 {form.metaTemplateName && (
-                  <>
-                    <div className="mt-2">
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Template variables</label>
-                      <select value={form.metaTemplateComponents} onChange={(e) => setForm({ ...form, metaTemplateComponents: e.target.value })} className={inp}>
-                        <option value="body">Body only has &#123;&#123;1&#125;&#125;</option>
-                        <option value="header_and_body">Header and body both have &#123;&#123;1&#125;&#125;</option>
-                        <option value="none">No variables (fixed template like hello_world)</option>
-                      </select>
-                    </div>
-                    {form.metaTemplateComponents === "header_and_body" && (
-                      <div className="mt-2">
-                        <label className="block text-xs font-medium text-gray-600 mb-1">
-                          Header text <span className="font-normal text-gray-400">(max 60 chars — fills header &#123;&#123;1&#125;&#125;)</span>
-                        </label>
-                        <input
-                          value={form.templateHeader}
-                          onChange={(e) => setForm({ ...form, templateHeader: e.target.value })}
-                          className={inp}
-                          maxLength={60}
-                          placeholder="e.g. Church Announcement"
-                        />
-                      </div>
-                    )}
-                    <p className="mt-1 text-xs text-indigo-600">
-                      {form.metaTemplateComponents === "none"
-                        ? "Fixed template — no message body needed."
-                        : form.metaTemplateComponents === "header_and_body"
-                        ? <>Header &#123;&#123;1&#125;&#125; = header text above · Body &#123;&#123;1&#125;&#125; = message field above.</>
-                        : <>Message above fills the body &#123;&#123;1&#125;&#125; variable.</>}
-                    </p>
-                  </>
+                  <p className="mt-1 text-xs text-indigo-600">
+                    Your message above will be sent as the <code className="bg-indigo-50 px-1 rounded">{"{{1}}"}</code> variable inside this template.
+                  </p>
                 )}
               </div>
               <div>

@@ -24,8 +24,6 @@ export async function createBroadcast(ctx, data) {
     channel: data.channel || "whatsapp",
     templateId: data.templateId || null,
     metaTemplateName: data.metaTemplateName || "",
-    metaTemplateComponents: data.metaTemplateComponents || "body",
-    templateHeader: data.templateHeader || "",
     body: data.body || "",
     segment: { filter: data.segment || {} },
     submittedBy: ctx.staffId,
@@ -138,8 +136,10 @@ export async function executeBroadcast(churchId, broadcastId) {
     }
 
     // ── Send ──────────────────────────────────────────────
+    // Use Meta-approved template for cold outreach; fall back to free text
+    // only if the recipient is within the 24h session window.
     const useTemplate = !!bc.metaTemplateName;
-    console.log("[broadcast] sending WhatsApp to:", r.phone, "— mode:", useTemplate ? `template(${bc.metaTemplateName}, components:${bc.metaTemplateComponents})` : "free-text");
+    console.log("[broadcast] sending WhatsApp to:", r.phone, "— mode:", useTemplate ? `template(${bc.metaTemplateName})` : "free-text");
     const result = await sendChurchWhatsApp({
       token,
       phoneNumberId,
@@ -147,8 +147,7 @@ export async function executeBroadcast(churchId, broadcastId) {
       ...(useTemplate
         ? {
             templateName: bc.metaTemplateName,
-            templateComponents: bc.metaTemplateComponents || "body",
-            templateHeader: bc.templateHeader || "",
+            // Pass the broadcast body as {{1}} if the template uses a variable
             templateParams: bc.body ? [bc.body] : [],
           }
         : { text: bc.body }),

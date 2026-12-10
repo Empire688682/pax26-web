@@ -62,9 +62,9 @@ const registerUser = async (req) => {
     }
 
 
-    if (!password || !number) {
+    if (!password) {
       return NextResponse.json(
-        { success: false, message: "Password and number are required" },
+        { success: false, message: "Password is required" },
         { status: 400, headers: corsHeaders() }
       );
     }
@@ -96,7 +96,11 @@ const registerUser = async (req) => {
     }
 
     const existingUser = await UserModel.findOne({
-      $or: [{ email: normalizedEmail }, { number: normalizedNumber }]
+      $or: [
+        { email: normalizedEmail },
+        // Only check phone uniqueness if a number was actually provided
+        ...(normalizedNumber ? [{ number: normalizedNumber }] : []),
+      ]
     });
     if (existingUser) {
       return NextResponse.json(
